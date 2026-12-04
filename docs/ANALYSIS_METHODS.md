@@ -32,3 +32,6 @@
 
 ## 当前实现边界
 前端 CSV/GeoJSON 上传只做结构和基础字段校验；当前会话不持久化上传文件，也未将上传数据送入 GIS 引擎。SHP/GPKG 解析、PostGIS 存储、空间统计和 AI 研判尚未启用。
+
+## Backend calculation API
+The current backend exposes data-independent calculation endpoints: `POST /api/analysis/trend`, `POST /api/analysis/normalize`, and `POST /api/analysis/score`. They operate only on supplied request data. Unit tests cover growth, missing-year handling, normalization direction, missing-value preservation, scoring coverage, and hard-constraint rejection.
