@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GeoStrategy AI｜嘉定产业空间决策平台</title>
+<link rel="preconnect" href="https://unpkg.com"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{--bg:#f4f6f8;--panel:#fff;--ink:#182230;--muted:#718096;--line:#e7ebf0;--blue:#2864dc;--nav:#111d32;--green:#139b77;--orange:#df8a35;--purple:#8760cf}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
+header{height:64px;background:var(--nav);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 26px;position:sticky;top:0;z-index:1000}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:17px}.mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#5aa3ff,#5ed6bd);display:grid;place-items:center;color:#10213a;font-weight:900}.subbrand{font-size:11px;color:#a9b8cc;font-weight:400;margin-top:1px}
+.header-right{display:flex;gap:12px;align-items:center;color:#c6d2e1;font-size:12px}.live{width:7px;height:7px;border-radius:50%;background:#3bd6a5;display:inline-block;margin-right:6px}
+.app{max-width:1600px;margin:auto;padding:22px 26px 36px}.topline{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:18px}.eyebrow{font-size:11px;color:var(--blue);font-weight:700;letter-spacing:1.4px}.topline h1{margin:3px 0 2px;font-size:24px;letter-spacing:-.5px}.desc{color:var(--muted);font-size:12px}.actions{display:flex;gap:8px}.btn{border:1px solid var(--line);background:white;border-radius:8px;padding:8px 12px;font-size:12px;cursor:pointer;color:#344256}.btn.primary{background:var(--blue);border-color:var(--blue);color:white}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:white;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px}.filter{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}.filter select{border:1px solid var(--line);border-radius:7px;background:#fff;padding:7px 28px 7px 9px;color:#263548;font-size:12px;min-width:130px}.filter .check{display:flex;align-items:center;gap:5px;color:#405065}.filter input{accent-color:var(--blue)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}.kpi,.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px}.kpi{padding:15px 17px}.kpi-label{color:var(--muted);font-size:11px}.kpi-value{font-size:25px;font-weight:700;letter-spacing:-.5px;margin:5px 0 1px}.kpi-note{font-size:11px;color:var(--muted)}.kpi-note strong{color:var(--green);font-weight:600}
+.layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(330px,1fr);gap:14px}.panel{padding:16px;min-width:0}.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.panel-title{font-weight:700;font-size:14px}.panel-hint{color:var(--muted);font-size:11px}.map-wrap{height:440px;position:relative;border-radius:9px;overflow:hidden;background:#e9eef2}.map-wrap #map{height:100%;width:100%}.map-legend{position:absolute;z-index:500;bottom:12px;left:12px;background:#fffF;padding:10px 12px;border:1px solid #dfe5eb;border-radius:9px;font-size:11px;box-shadow:0 2px 10px #17253a12}.legend-row{display:flex;align-items:center;gap:7px;margin:3px 0}.dot{width:9px;height:9px;border-radius:50%}.map-note{font-size:10px;color:#697789;margin-top:9px}
+.right-stack{display:grid;gap:14px;align-content:start}.chartbox{height:210px}.chartbox canvas{max-height:210px}.rank-list{display:grid;gap:11px}.rank-item{display:grid;grid-template-columns:90px 1fr 34px;align-items:center;gap:9px;font-size:12px}.bar{height:7px;border-radius:9px;background:#edf1f5;overflow:hidden}.bar span{display:block;height:100%;border-radius:9px;background:var(--blue)}.score{font-weight:700;text-align:right}
+.bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:12px}th{text-align:left;color:var(--muted);font-weight:600;background:#f8fafc;padding:9px 10px;white-space:nowrap}td{padding:10px;border-top:1px solid var(--line);vertical-align:top}tbody tr:hover{background:#f9fbff}.pill{display:inline-block;padding:3px 7px;border-radius:20px;background:#edf4ff;color:#285db5;font-size:10px}.pill.green{background:#e8f7f2;color:#138365}.pill.orange{background:#fff3e5;color:#a96a22}
+.scoring{display:grid;gap:10px}.weight{display:grid;grid-template-columns:95px 1fr 38px;align-items:center;gap:10px;font-size:12px}.weight input{width:100%;accent-color:var(--blue)}.weight output{text-align:right;font-weight:700}.score-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.score-card{border:1px solid var(--line);border-radius:9px;padding:10px}.score-card b{font-size:18px;display:block}.score-card span{font-size:10px;color:var(--muted)}
+.method{background:#f8fafc;border-radius:9px;padding:11px 12px;color:#627187;font-size:11px;margin-top:12px}.footer{color:#8793a3;font-size:10px;padding:16px 2px 0;display:flex;justify-content:space-between;gap:12px}
+.modal{display:none;position:fixed;inset:0;background:#0d182a77;z-index:2000;align-items:center;justify-content:center;padding:20px}.modal.open{display:flex}.modal-card{background:#fff;border-radius:14px;max-width:760px;width:100%;max-height:85vh;overflow:auto;padding:22px}.modal-card h2{margin:0 0 10px}.modal-card p,.modal-card li{font-size:13px;color:#526176}.close{float:right;border:0;background:#eef2f6;border-radius:7px;padding:6px 10px;cursor:pointer}
+.leaflet-popup-content{font-size:12px;line-height:1.6}.leaflet-control-attribution{font-size:9px!important}
+@media(max-width:980px){.layout{grid-template-columns:1fr}.right-stack{grid-template-columns:1fr 1fr}.kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){header{padding:0 14px}.app{padding:16px 12px}.topline{align-items:flex-start;gap:12px;flex-direction:column}.kpis{gap:8px}.kpi{padding:12px}.kpi-value{font-size:21px}.right-stack,.bottom-grid{grid-template-columns:1fr}.map-wrap{height:360px}.header-right{display:none}.filters{align-items:flex-start}.filter{width:calc(50% - 8px);justify-content:space-between}.filter select{min-width:0;max-width:135px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="mark">G</div><div>GeoStrategy AI<div class="subbrand">产业空间决策平台 · Jiading Pilot</div></div></div><div class="header-right"><span><i class="live"></i>交互分析原型</span><span>公开数据版 · v0.1</span></div></header>
+<main class="app">
+<div class="topline"><div><div class="eyebrow">REGIONAL INDUSTRY INTELLIGENCE</div><h1>嘉定区产业集群空间分析</h1><div class="desc">汽车 · 生物医药 · 机器人 ｜ 产业结构、空间载体与发展适配度</div></div><div class="actions"><button class="btn" id="methodBtn">数据与方法</button><button class="btn primary" id="reportBtn">导出当前分析</button></div></div>
+<section class="filters">
+ <label class="filter">产业<select id="industry"><option value="all">全部产业</option><option value="auto">汽车产业</option><option value="bio">生物医药</option><option value="robot">机器人</option></select></label>
+ <label class="filter">研究片区<select id="area"><option value="all">全区</option><option value="anting">安亭</option><option value="industry">嘉定工业区</option><option value="nanxiang">南翔</option><option value="newcity">嘉定新城</option><option value="jiangqiao">江桥</option><option value="waigang">外冈</option></select></label>
+ <label class="filter">评价视角<select id="view"><option value="cluster">产业集群</option><option value="innovation">创新资源</option><option value="synergy">产业协同</option><option value="land">空间承载</option></select></label>
+ <label class="filter"><span class="check"><input type="checkbox" id="showLabels" checked> 显示空间载体</span></label>
+ <label class="filter"><span class="check"><input type="checkbox" id="showAll"> 显示全部产业点位</span></label>
+</section>
+<section class="kpis">
+ <div class="kpi"><div class="kpi-label">嘉定区地区生产总值 · 2025</div><div class="kpi-value">3,075.6<span style="font-size:13px">亿元</span></div><div class="kpi-note"><strong>+3.8%</strong> 同比增长</div></div>
+ <div class="kpi"><div class="kpi-label">规上工业总产值 · 2025</div><div class="kpi-value">4,805.1<span style="font-size:13px">亿元</span></div><div class="kpi-note">统计公报口径，待与政府概况核对</div></div>
+ <div class="kpi"><div class="kpi-label">汽车产业总产值 · 2025</div><div class="kpi-value">3,095.4<span style="font-size:13px">亿元</span></div><div class="kpi-note">约占规上工业产值 <strong>64.4%</strong></div></div>
+ <div class="kpi"><div class="kpi-label">产业体系</div><div class="kpi-value">3 + 3 + 1</div><div class="kpi-note">三大主导产业及未来产业布局</div></div>
+</section>
+<section class="layout">
+ <div class="panel"><div class="panel-head"><div><div class="panel-title">产业空间分布与重点载体</div><div class="panel-hint">可缩放、拖动地图；点击标记查看产业载体说明</div></div><span class="pill">交互地图</span></div>
+ <div class="map-wrap"><div id="map"></div><div class="map-legend" id="legend"><b>图例</b><div class="legend-row"><i class="dot" style="background:#2864dc"></i>汽车产业相关载体</div><div class="legend-row"><i class="dot" style="background:#139b77"></i>生物医药相关载体</div><div class="legend-row"><i class="dot" style="background:#8760cf"></i>机器人相关载体</div></div></div>
+ <div class="map-note">注：地图点位为产业载体/片区示意锚点，不代表企业精确坐标或地块边界。底图 © OpenStreetMap contributors。</div>
+ </div>
+ <div class="right-stack">
+  <div class="panel"><div class="panel-head"><div><div class="panel-title">产业发展适配度</div><div class="panel-hint" id="scoreHint">基于可配置权重的研究型初评，非统计排名</div></div><span class="pill">模型评分</span></div><div class="rank-list" id="rankList"></div><div class="method">评分是用于演示模型交互的专家假设值，不是官方发布的产业指数；可在下方调整权重观察排序变化。</div></div>
+  <div class="panel"><div class="panel-head"><div><div class="panel-title">产业结构观察</div><div class="panel-hint">公开数据与定性研判分开展示</div></div></div><div class="chartbox"><canvas id="industryChart"></canvas></div></div>
+ </div>
+</section>
+<section class="bottom-grid">
+ <div class="panel"><div class="panel-head"><div><div class="panel-title">产业片区观察</div><div class="panel-hint">按当前产业与片区筛选</div></div><span class="pill">研究假设</span></div><div class="table-wrap"><table><thead><tr><th>片区</th><th>重点产业方向</th><th>空间角色</th><th>证据状态</th></tr></thead><tbody id="areaTable"></tbody></table></div></div>
+ <div class="panel"><div class="panel-head"><div><div class="panel-title">适配度权重设置</div><div class="panel-hint">拖动滑块，实时重算产业评分</div></div><button class="btn" id="resetWeights">恢复默认</button></div>
+ <div class="scoring" id="weights"></div><div class="score-cards" id="scoreCards"></div><div class="method">模型：产业基础、创新能力、市场前景、产业协同、政策支持的加权评分。权重调整仅改变研究模型结果，不代表客观产业事实。</div></div>
+</section>
+<section class="panel" style="margin-top:14px"><div class="panel-head"><div><div class="panel-title">产业链与决策观察</div><div class="panel-hint">依据公开规划、统计信息及产业逻辑形成的初步研判</div></div><span class="pill green">AI 分析框架</span></div><div class="table-wrap"><table><thead><tr><th>产业</th><th>优势基础</th><th>关键短板 / 待核验问题</th><th>建议政策抓手</th></tr></thead><tbody id="insightTable"></tbody></table></div></section>
+<div class="footer"><span>GeoStrategy AI · 嘉定试点研究原型</span><span>公开资料整理；企业级数据、法定规划边界及地块级测算尚未接入</span></div>
+</main>
+<div class="modal" id="modal"><div class="modal-card"><button class="close" id="closeModal">关闭</button><h2>数据口径与分析方法</h2><p><b>数据原则：</b>官方统计数据与模型研判分开呈现。没有可靠公开数据的指标不进行伪精确填充。</p><ul><li>经济指标：嘉定区2025年国民经济和社会发展统计公报公开摘要；地区生产总值、规上工业总产值、汽车产业总产值等。</li><li>产业定位：嘉定区政府公开产业政策、产业规划及上海市产业政策。</li><li>空间载体：依据政府公开资料识别安亭、嘉定工业区、南翔等研究片区；地图点位仅为片区示意锚点。</li><li>产业适配评分：演示性专家假设评分，可调权重；不是官方指数，也不替代企业、用地和交通数据测算。</li><li>限制：尚未接入完整企业名录、企业坐标、SHP/GPKG地块、法定规划和道路网络分析数据。</li></ul><p><b>建议后续补充：</b>企业名称/行业/地址/营收/研发人员、园区边界、土地现状与规划用途、道路和轨道交通、重点项目清单。</p><p>外部底图由 OpenStreetMap 提供；需要联网才能加载。</p></div></div>
+<script>
+const colors={auto:"#2864dc",bio:"#139b77",robot:"#8760cf"};
+const names={auto:"汽车产业",bio:"生物医药",robot:"机器人"};
+const sites=[
+ {id:"anting",name:"安亭 / 上海国际汽车城",lat:31.292,lng:121.164,industries:["auto","robot"],desc:"汽车产业核心片区。研究整车制造、汽车研发、智能网联与机器人应用场景。",kind:"产业核心"},
+ {id:"industry",name:"嘉定工业区 / 联影小镇",lat:31.397,lng:121.245,industries:["bio","auto","robot"],desc:"高端医疗装备与先进制造的重要研究片区。联影小镇是医疗装备产业研究的重点载体。",kind:"产业载体"},
+ {id:"nanxiang",name:"南翔 / 北虹桥",lat:31.295,lng:121.326,industries:["robot","bio"],desc:"关注智能制造、机器人、生命健康及研发服务载体。",kind:"创新载体"},
+ {id:"newcity",name:"嘉定新城",lat:31.376,lng:121.256,industries:["bio","robot"],desc:"重点考察科创服务、公共服务与产业研发空间的协同。",kind:"综合服务"},
+ {id:"jiangqiao",name:"江桥",lat:31.258,lng:121.33,industries:["bio"],desc:"关注医疗器械配套、专业服务及虹桥区域协同机会。",kind:"配套方向"},
+ {id:"waigang",name:"外冈",lat:31.386,lng:121.18,industries:["auto","robot"],desc:"制造业空间承载潜力需结合现状用地、规划和企业地址进一步验证。",kind:"待核验片区"}
+];
+const areas=[
+ ["anting","安亭","汽车制造、智能网联、工业机器人应用","汽车产业核心区","公开资料支持片区定位"],
+ ["industry","嘉定工业区","高端医疗装备、精密制造、汽车配套","先进制造承载区","载体定位有公开资料；边界待核"],
+ ["nanxiang","南翔","机器人、智能制造、研发服务","机器人创新集聚方向","载体方向有公开资料；企业坐标待核"],
+ ["newcity","嘉定新城","科创服务、产业研发配套","综合创新服务区","研究假设，需规划核验"],
+ ["jiangqiao","江桥","医疗器械配套、专业服务","虹桥协同配套区","研究假设，需企业核验"],
+ ["waigang","外冈","先进制造、智能装备","潜在制造承载区","需用地和企业数据核验"]
+];
+const insights=[
+ ["汽车","整车制造与零部件基础较强；智能网联汽车产业生态较成熟。","汽车产业集中度较高；汽车软件、芯片、传感器和高附加值环节的本地配套程度需量化。","智能网联、汽车电子、核心零部件；推动汽车制造能力向机器人迁移。"],
+ ["生物医药","高端医疗影像设备和医疗器械具有特色，存在龙头企业及专业载体。","研发—临床—注册—中试—量产链条的本地协作关系、企业营收与研发数据待核验。","高端医疗设备、核心部件、医疗机器人、临床转化平台。"],
+ ["机器人","汽车制造场景、精密制造及智能装备基础可形成应用优势。","机器人本体、核心零部件、系统集成企业数量与规模缺少统一口径。","工业机器人、系统集成、机器视觉、汽车与医疗场景示范。"]
+];
+const baseScores={auto:[90,82,78,88,90],bio:[76,84,81,78,86],robot:[68,73,89,91,88]};
+const labels=["产业基础","创新能力","市场前景","产业协同","政策支持"];
+let weights=[25,20,20,20,15],map,markers=[],chart;
+function currentIndustry(){return document.getElementById("industry").value}
+function currentArea(){return document.getElementById("area").value}
+function selectedSites(){let ind=currentIndustry(),area=currentArea();return sites.filter(s=>(ind==="all"||s.industries.includes(ind))&&(area==="all"||s.id===area))}
+function initMap(){map=L.map("map",{scrollWheelZoom:true}).setView([31.345,121.245],11);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);renderMap()}
+function renderMap(){markers.forEach(m=>map.removeLayer(m));markers=[];let list=selectedSites();list.forEach(s=>{let ind=currentIndustry()==="all"?s.industries[0]:currentIndustry();let c=colors[ind]||colors.auto;let m=L.circleMarker([s.lat,s.lng],{radius:9,weight:2,color:"#fff",fillColor:c,fillOpacity:.95}).addTo(map);m.bindPopup("<b>"+s.name+"</b><br><span style='color:#68778a'>"+s.kind+"</span><br>"+s.desc);markers.push(m)});if(document.getElementById("showLabels").checked){list.forEach(s=>{let m=L.marker([s.lat+.007,s.lng],{interactive:false,opacity:.9,icon:L.divIcon({className:"",html:'<div style="font-size:10px;font-weight:700;color:#26384d;text-shadow:0 1px 3px white,1px 0 white;white-space:nowrap">'+s.name.split(" / ")[0]+'</div>',iconSize:[80,16],iconAnchor:[0,0]})}).addTo(map);markers.push(m)})}if(currentArea()!=="all"){let s=sites.find(x=>x.id===currentArea());if(s)map.setView([s.lat,s.lng],13)}else map.setView([31.345,121.245],11)}
+function calcScores(){let total=weights.reduce((a,b)=>a+b,0)||1;return Object.keys(baseScores).map(k=>({key:k,score:Math.round(baseScores[k].reduce((a,v,i)=>a+v*weights[i],0)/total)})).sort((a,b)=>b.score-a.score)}
+function renderScores(){let rows=calcScores();document.getElementById("rankList").innerHTML=rows.map((r,i)=>'<div class="rank-item"><span>'+names[r.key]+'</span><div class="bar"><span style="width:'+r.score+'%;background:'+colors[r.key]+'"></span></div><span class="score">'+r.score+'</span></div>').join("");document.getElementById("scoreCards").innerHTML=rows.map(r=>'<div class="score-card"><b style="color:'+colors[r.key]+'">'+r.score+'</b><span>'+names[r.key]+' · 综合适配分</span></div>').join("")}
+function renderWeights(){document.getElementById("weights").innerHTML=labels.map((l,i)=>'<label class="weight"><span>'+l+'</span><input type="range" min="0" max="50" step="1" value="'+weights[i]+'" data-i="'+i+'"><output>'+weights[i]+'%</output></label>').join("");document.querySelectorAll("#weights input").forEach(el=>el.addEventListener("input",e=>{weights[+e.target.dataset.i]=+e.target.value;e.target.nextElementSibling.value=e.target.value+"%";renderScores()}))}
+function renderTable(){let ind=currentIndustry(),area=currentArea();document.getElementById("areaTable").innerHTML=areas.filter(a=>(area==="all"||a[0]===area)).map(a=>'<tr><td><b>'+a[1]+'</b></td><td>'+a[2]+'</td><td>'+a[3]+'</td><td><span class="pill '+(a[4].includes("公开")?"green":"orange")+'">'+a[4]+'</span></td></tr>').join("")||'<tr><td colspan="4">暂无匹配片区</td></tr>';document.getElementById("insightTable").innerHTML=insights.filter((r,i)=>ind==="all"||["auto","bio","robot"][i]===ind).map(r=>'<tr><td><b>'+r[0]+'</b></td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td></tr>').join("")}
+function renderChart(){let ctx=document.getElementById("industryChart");if(chart)chart.destroy();chart=new Chart(ctx,{type:"doughnut",data:{labels:["汽车产业产值","其他规上工业产值"],datasets:[{data:[3095.4,1709.7],backgroundColor:[colors.auto,"#e8edf3"],borderWidth:0,hoverOffset:5}]},options:{maintainAspectRatio:false,cutout:"70%",plugins:{legend:{position:"bottom",labels:{boxWidth:9,usePointStyle:true,font:{size:10}}},tooltip:{callbacks:{label:c=>c.label+": "+c.raw.toLocaleString()+"亿元"}}}}})}
+function refresh(){renderMap();renderScores();renderTable();renderChart()}
+document.querySelectorAll("#industry,#area,#view").forEach(e=>e.addEventListener("change",refresh));document.getElementById("showLabels").addEventListener("change",renderMap);document.getElementById("showAll").addEventListener("change",e=>{if(e.target.checked){document.getElementById("industry").value="all";document.getElementById("area").value="all"}refresh()});
+document.getElementById("resetWeights").onclick=()=>{weights=[25,20,20,20,15];renderWeights();renderScores()};
+document.getElementById("methodBtn").onclick=()=>document.getElementById("modal").classList.add("open");document.getElementById("closeModal").onclick=()=>document.getElementById("modal").classList.remove("open");document.getElementById("modal").onclick=e=>{if(e.target.id==="modal")e.currentTarget.classList.remove("open")};
+document.getElementById("reportBtn").onclick=()=>{let ind=currentIndustry(),area=currentArea(),rows=calcScores();let txt="GeoStrategy AI｜嘉定产业空间分析\n产业："+(ind==="all"?"全部产业":names[ind])+"\n片区："+(area==="all"?"全区":areas.find(a=>a[0]===area)[1])+"\n\n产业适配度（模型演示分）：\n"+rows.map(r=>names[r.key]+"："+r.score).join("\n")+"\n\n主要结论：汽车产业是嘉定成熟优势产业；生物医药以高端医疗器械为特色；机器人适合依托汽车制造和智能装备场景发展。\n\n数据限制：企业点位、地块边界和法定规划数据尚未接入。评分为研究假设，不是官方指数。";let blob=new Blob(["\ufeff"+txt],{type:"text/plain;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="嘉定产业空间分析_"+ind+"_"+area+".txt";a.click();URL.revokeObjectURL(a.href)};
+renderWeights();renderScores();renderTable();renderChart();initMap();
+</script>
+</body></html>
