@@ -1,0 +1,133 @@
+{
+  "dataset": "jiading_industry_public_baseline",
+  "version": "0.1.0",
+  "updated_at": "2026-12-04",
+  "geography": {
+    "name": "上海市嘉定区",
+    "code": "310114",
+    "level": "district"
+  },
+  "indicators": [
+    {
+      "id": "gdp",
+      "name": "地区生产总值",
+      "value": 3075.6,
+      "unit": "亿元",
+      "year": 2025,
+      "yoy_percent": 3.8,
+      "source": "jiading_2025_statistical_bulletin",
+      "status": "published"
+    },
+    {
+      "id": "gross_industrial_output",
+      "name": "规模以上工业总产值",
+      "value": 4805.1,
+      "unit": "亿元",
+      "year": 2025,
+      "yoy_percent": 1.3,
+      "source": "jiading_2025_statistical_bulletin",
+      "status": "published",
+      "note": "上海市政府嘉定概况页面另列4816.4亿元，口径存在差异，待统计部门核实。"
+    },
+    {
+      "id": "auto_output",
+      "name": "汽车产业总产值",
+      "value": 3095.4,
+      "unit": "亿元",
+      "year": 2025,
+      "yoy_percent": 0.8,
+      "share_of_gross_industrial_output_percent": 64.4,
+      "source": "jiading_2025_statistical_bulletin",
+      "status": "published"
+    },
+    {
+      "id": "strategic_emerging_output",
+      "name": "战略性新兴产业总产值",
+      "value": 1870.6,
+      "unit": "亿元",
+      "year": 2025,
+      "yoy_percent": -0.1,
+      "share_of_gross_industrial_output_percent": 38.8,
+      "source": "jiading_2025_statistical_bulletin",
+      "status": "published"
+    },
+    {
+      "id": "bio_emerging_output",
+      "name": "生物类战略性新兴产业产值",
+      "value": 179.5,
+      "unit": "亿元",
+      "year": 2025,
+      "yoy_percent": 13.5,
+      "source": "jiading_2025_statistical_bulletin",
+      "status": "published",
+      "note": "该指标是战略性新兴产业分类中的生物类，不等同于生物医药全产业总产出。"
+    },
+    {
+      "id": "high_end_equipment_output",
+      "name": "高端装备产业产值",
+      "value": 321.2,
+      "unit": "亿元",
+      "year": 2025,
+      "yoy_percent": 2,
+      "source": "jiading_2025_statistical_bulletin",
+      "status": "published",
+      "note": "该指标不等同于机器人产业产值。"
+    },
+    {
+      "id": "biomed_enterprises",
+      "name": "生物医药生产、研发和服务企业数量",
+      "value": 1254,
+      "unit": "家",
+      "year": 2024,
+      "source": "jiading_biomed_cluster_2024",
+      "status": "published",
+      "note": "2024年3月公开资料，不能视为2025/2026最新企业数。"
+    },
+    {
+      "id": "robot_industry_output",
+      "name": "机器人产业独立产值",
+      "value": null,
+      "unit": "亿元",
+      "year": null,
+      "source": null,
+      "status": "data_gap",
+      "note": "未获得可比、独立统计口径，不以高端装备产业产值替代。"
+    }
+  ],
+  "sources": [
+    {
+      "id": "jiading_2025_statistical_bulletin",
+      "title": "嘉定区2025年国民经济和社会发展统计公报",
+      "url": "https://maptable.com/tjgb/2025/上海市/嘉定区/report/shang-hai-shi-2025-nian-jia-ding-qu-guo-min-jing-ji-he-she-hui-fa-zhan-tong-ji-gong-bao-2",
+      "type": "statistical_bulletin_text_mirror"
+    },
+    {
+      "id": "shanghai_jiading_overview",
+      "title": "上海市人民政府：嘉定概况",
+      "url": "https://www.shanghai.gov.cn/jdgk/index.html",
+      "type": "government_overview",
+      "note": "与统计公报的规上工业总产值存在口径差异。"
+    },
+    {
+      "id": "jiading_biomed_cluster_2024",
+      "title": "Jiading district accelerates construction of biomedical industry cluster",
+      "url": "https://english.jiading.gov.cn/2024-03/19/c_972081.htm",
+      "type": "government_news",
+      "published_at": "2024-03-19"
+    },
+    {
+      "id": "jiading_robotics_2025",
+      "title": "嘉定区领导调研智能制造产业",
+      "url": "https://www.shanghai.gov.cn/nw15343/20250625/39da93e879b543d7883fc601a91ee9c1.html",
+      "type": "government_news",
+      "published_at": "2025-06-22"
+    }
+  ],
+  "spatial_data": {
+    "geometry_status": "illustrative_anchor_points_only",
+    "boundaries_loaded": false,
+    "enterprise_geocoding_loaded": false,
+    "parcel_layer_loaded": false,
+    "note": "应用中的点位是研究片区近似锚点，不是企业坐标或法定园区边界。"
+  }
+}
