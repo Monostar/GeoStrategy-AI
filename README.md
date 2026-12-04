@@ -14,7 +14,7 @@
 直接用浏览器打开 `index.html` 即可。地图及图表依赖 CDN，首次加载需要联网。
 
 ## GitHub Pages
-仓库包含 Pages 自动部署工作流。推送到 `main` 后会自动部署；首次使用时请在仓库 Settings → Pages → Build and deployment 中确认 Source 为 GitHub Actions。
+仓库包含 Pages 自动部署工作流。首次发布需要仓库所有者手动启用一次：打开 Settings → Pages → Build and deployment → Source，选择 **GitHub Actions** 并保存。GitHub App 当前没有修改 Pages 仓库设置的权限，因此工作流不能替你完成首次启用。启用后，推送到 `main` 会自动部署。
 
 ## 数据口径与重要限制
 - 经济指标取自嘉定区 2025 年国民经济和社会发展统计公报公开信息；页面对统计口径存在差异的指标做了提示。
