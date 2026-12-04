@@ -19,8 +19,7 @@ const definitions:Record<Exclude<DatasetKind,'geojson'>,{label:string;required:s
 };
 function parseCsv(text:string){
  const rows:string[][]=[];let row:string[]=[],cell='',quoted=false;
- for(let i=0;i<text.length;i++){const c=text[i];if(quoted){if(c==='"'&&text[i+1]==='"'){cell+='"';i++}else if(c==='"')quoted=false;else cell+=c}else if(c==='"')quoted=true;else if(c===','){row.push(cell);cell=''}else if(c==='
-'){row.push(cell);rows.push(row);row=[];cell=''}else if(c!=='\r')cell+=c}
+ for(let i=0;i<text.length;i++){const c=text[i];if(quoted){if(c==='"'&&text[i+1]==='"'){cell+='"';i++}else if(c==='"')quoted=false;else cell+=c}else if(c==='"')quoted=true;else if(c===','){row.push(cell);cell=''}else if(c==='\n'){row.push(cell);rows.push(row);row=[];cell=''}else if(c!=='\r')cell+=c}
  if(quoted)throw new Error('CSV 存在未闭合的双引号');row.push(cell);if(row.some(v=>v.trim()))rows.push(row);
  if(rows.length<2)throw new Error('文件没有可导入的数据行');
  const headers=rows[0].map(v=>v.trim().replace(/^\uFEFF/,''));
