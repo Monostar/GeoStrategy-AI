@@ -34,7 +34,7 @@ class ScoringTests(unittest.TestCase):
             {"id": "a", "value": 80, "weight": 0.5},
             {"id": "b", "value": None, "weight": 0.25},
             {"id": "c", "value": 60, "weight": 0.25},
-        ])
+        ], min_coverage=0.7)
         self.assertEqual(result["status"], "scored")
         self.assertAlmostEqual(result["score"], 73.3333, places=3)
         self.assertEqual(result["coverage"], 0.75)
