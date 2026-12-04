@@ -1,26 +1,39 @@
-# GeoStrategy AI｜嘉定产业空间分析原型
+# GeoStrategy AI｜产业与空间决策分析平台
 
-面向园区产业研究与空间决策的交互式 Web 原型。当前试点区域为上海市嘉定区，覆盖汽车、生物医药、机器人三个产业方向。
+面向政府园区管理部门、园区运营机构与区域战略咨询团队的产业研究和 GIS 决策分析平台。当前试点：上海市嘉定区，重点产业为汽车、生物医药、机器人。
 
-## 当前功能
-- 产业、研究片区和评价视角筛选
-- OpenStreetMap 交互底图及产业载体示意点位
-- 嘉定区公开经济指标看板
-- 可调整权重的产业适配度演示模型
-- 产业片区观察、产业链研判
-- 导出当前筛选条件下的分析摘要
+## 0.2 Foundation
+- 前端：React + TypeScript + Vite
+- 地图：MapLibre GL JS（仅加载底图，不叠加虚构空间要素）
+- 图表：Apache ECharts（无数据时明确显示空状态）
+- 后端：FastAPI 服务骨架
+- GIS：GeoPandas、Shapely；后续连接 PostGIS
+- 数据：空白 CSV 模板、统一字段类型和来源追溯结构
 
-## 本地预览
-直接用浏览器打开 `index.html` 即可。地图及图表依赖 CDN，首次加载需要联网。
+## 本地运行
+前端：
+```bash
+npm install
+npm run dev
+```
+生产构建：`npm run build`，产物位于 `dist/`。
 
-## GitHub Pages
-仓库包含 Pages 自动部署工作流。首次发布需要仓库所有者手动启用一次：打开 Settings → Pages → Build and deployment → Source，选择 **GitHub Actions** 并保存。GitHub App 当前没有修改 Pages 仓库设置的权限，因此工作流不能替你完成首次启用。启用后，推送到 `main` 会自动部署。
+后端：
+```bash
+python -m venv .venv
+pip install -r backend/requirements.txt
+uvicorn app.main:app --app-dir backend --reload --port 8000
+```
+API：`/api/health`、`/api/datasets`。
 
-## 数据口径与重要限制
-- 经济指标取自嘉定区 2025 年国民经济和社会发展统计公报公开信息；页面对统计口径存在差异的指标做了提示。
-- 产业载体与片区位置为研究示意锚点，不是企业精确地址、园区法定边界或地块边界。
-- 产业适配度分值为可调权重的专家假设演示值，不是官方指数或实测结果。
-- 当前尚未接入完整企业名录、企业坐标、SHP/GPKG、用地现状与规划用途、交通网络和企业经营数据。不得将示意图或模型分数用于正式项目结论。
+## 数据原则
+当前新前端业务数据集为空。请使用 `data/templates/` 中的 CSV 模板准备数据。企业坐标、行政区/园区边界、地块、交通网络等空间数据需保留坐标系、数据时间、来源和授权信息。没有来源或未核验的数据不能用于正式结论。旧版公开数据底稿保留在仓库中作历史参考，新前端不加载它们。
 
-## 下一阶段
-补充企业名录及地址、园区/街镇边界、土地利用与规划数据、交通网络、重点项目和历史咨询成果后，升级为可追溯的数据驱动 GIS 分析。
+## 目录结构
+- `src/`：React 前端、地图、图表、类型与数据入口
+- `backend/`：FastAPI 与 GIS 服务骨架
+- `data/templates/`：空白数据导入模板
+- `.github/workflows/pages.yml`：前端自动构建和 GitHub Pages 部署
+
+## 当前边界
+这是工程化基础版本，不宣称已实现企业级 GIS 分析、产业链测算、地块适配评分或 AI 自动研判。上述能力将在真实数据、指标定义、分析方法和验证流程到位后逐步启用。
