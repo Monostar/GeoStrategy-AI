@@ -1,10 +1,78 @@
-from fastapi import FastAPI
+from typing import Any
+
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-app = FastAPI(title="GeoStrategy AI API", version="0.2.0", description="Industry intelligence and geospatial analysis API. Empty-data foundation.")
-app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
+
+from app.analysis import calculate_trend, minmax_normalize, weighted_score
+
+app = FastAPI(
+    title="GeoStrategy AI API",
+    version="0.4.0",
+    description="Industry intelligence and geospatial analysis API. Analysis endpoints operate only on supplied observations.",
+)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
 @app.get("/api/health")
 def health():
-    return {"status":"ok","service":"geostrategy-api","data_ready":False}
+    return {"status": "ok", "service": "geostrategy-api", "data_ready": False}
+
+
 @app.get("/api/datasets")
 def datasets():
-    return {"region":"310114","region_name":"上海市嘉定区","datasets":[{"id":"indicators","label":"区域与产业指标","records":0,"status":"empty"},{"id":"enterprises","label":"企业名录","records":0,"status":"empty"},{"id":"industry-chain","label":"产业链关系","records":0,"status":"empty"},{"id":"boundaries","label":"行政区与园区边界","records":0,"status":"empty"},{"id":"parcels","label":"土地与规划地块","records":0,"status":"empty"},{"id":"transport","label":"交通网络","records":0,"status":"empty"}]}
+    return {
+        "region": "310114",
+        "region_name": "上海市嘉定区",
+        "datasets": [
+            {"id": "indicators", "label": "区域与产业指标", "records": 0, "status": "empty"},
+            {"id": "enterprises", "label": "企业名录", "records": 0, "status": "empty"},
+            {"id": "industry-chain", "label": "产业链关系", "records": 0, "status": "empty"},
+            {"id": "boundaries", "label": "行政区与园区边界", "records": 0, "status": "empty"},
+            {"id": "parcels", "label": "土地与规划地块", "records": 0, "status": "empty"},
+            {"id": "transport", "label": "交通网络", "records": 0, "status": "empty"},
+        ],
+    }
+
+
+@app.post("/api/analysis/trend")
+def analysis_trend(payload: dict[str, Any]):
+    observations = payload.get("observations")
+    if not isinstance(observations, list):
+        raise HTTPException(status_code=422, detail="observations must be a list")
+    try:
+        return calculate_trend(observations)
+    except (TypeError, ValueError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.post("/api/analysis/normalize")
+def analysis_normalize(payload: dict[str, Any]):
+    values = payload.get("values")
+    direction = payload.get("direction", "positive")
+    if not isinstance(values, list):
+        raise HTTPException(status_code=422, detail="values must be a list")
+    try:
+        return {"values": minmax_normalize(values, direction)}
+    except (TypeError, ValueError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.post("/api/analysis/score")
+def analysis_score(payload: dict[str, Any]):
+    criteria = payload.get("criteria")
+    if not isinstance(criteria, list):
+        raise HTTPException(status_code=422, detail="criteria must be a list")
+    try:
+        return weighted_score(
+            criteria,
+            min_coverage=payload.get("min_coverage", 0.8),
+            hard_constraints_pass=payload.get("hard_constraints_pass", True),
+        )
+    except (TypeError, ValueError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
