@@ -52,7 +52,7 @@ function readSaved():{zones:Zone[];points:SpatialPoint[];apiBase:string}{
 export default function DataWorkbench({onImported}:Props){
  const[kind,setKind]=useState<DatasetKind>('indicators');const[log,setLog]=useState<ImportLog|null>(null);const[errors,setErrors]=useState<string[]>([]);
  const[preview,setPreview]=useState<Record<string,string>[]>([]);const[busy,setBusy]=useState(false);
- const[saved,setSaved]=useState(readSaved);const[spatial,setSpatial]=useState<SpatialResult|null>(null);const[spatialError,setSpatialError]=useState('');
+ const[saved,setSaved]=useState(readSaved);const[spatial,setSpatial]=useState<SpatialResult|null>(null);const[spatialError,setSpatialError]=useState('');const[crsConfirmed,setCrsConfirmed]=useState(false);
  const current=kind==='geojson'?null:definitions[kind];const sample=useMemo(()=>current?.headers.join(',')??'', [current]);
  useEffect(()=>{try{localStorage.setItem(STORAGE_KEY,JSON.stringify(saved))}catch{setLog(old=>old?{...old,message:old.message+' 浏览器存储空间不足，当前数据未能持久保存。'}:old)}},[saved]);
  async function handleFile(file?:File){
@@ -60,7 +60,7 @@ export default function DataWorkbench({onImported}:Props){
   try{
    if(kind==='geojson'){
     const parsed=JSON.parse(await file.text());
-    if(parsed.type!=='FeatureCollection'||!Array.isArray(parsed.features))throw new Error('GeoJSON 必须是 FeatureCollection，且包含 features 数组');
+    if(parsed.type!=='FeatureCollection'||!Array.isArray(parsed.features))throw new Error('GeoJSON 必须是 FeatureCollection，且包含 features 数组');\n    if(parsed.crs)throw new Error('文件包含旧式 CRS 声明。请先将 GeoJSON 明确重投影为 WGS84 / OGC:CRS84，并移除旧式 crs 字段后再导入。');
     const candidates=parsed.features.filter((f:Record<string,unknown>)=>f.type==='Feature'&&f.geometry&&typeof f.properties==='object'&&f.properties!==null);
     const invalid=parsed.features.length-candidates.length;if(invalid)throw new Error(`发现 ${invalid} 个结构不完整的要素`);
     const zones:Zone[]=candidates.filter((f:Record<string,any>)=>['Polygon','MultiPolygon'].includes(f.geometry.type)).map((f:Record<string,any>,i:number)=>({
@@ -117,8 +117,8 @@ export default function DataWorkbench({onImported}:Props){
    <div className="spatial-input-status"><span>园区面：<b>{saved.zones.length}</b></span><span>企业点位：<b>{saved.points.length}</b></span></div>
    <label className="api-label" htmlFor="api-base">后端 API 地址</label>
    <input className="api-input" id="api-base" value={saved.apiBase} placeholder="例如 http://127.0.0.1:8000" onChange={e=>setSaved(old=>({...old,apiBase:e.target.value}))}/>
-   <p className="api-help">空间计算由 Python 后端执行。GitHub Pages 目前是静态前端，需要先部署或启动 FastAPI，并填写可访问的地址。</p>
-   <button className="run-spatial-button" disabled={busy||!saved.zones.length||!saved.points.length} onClick={()=>void runSpatial()}>{busy?'正在计算…':'运行点面空间关联'}</button>
+   <p className="api-help">空间计算由 Python 后端执行。GitHub Pages 目前是静态前端，需要先部署或启动 FastAPI，并填写可访问的地址。</p>\n   <label className="crs-confirm"><input type="checkbox" checked={crsConfirmed} onChange={e=>setCrsConfirmed(e.target.checked)}/> 我已确认园区边界与企业坐标均为 WGS84 / OGC:CRS84（经度、纬度顺序），且两者坐标基准一致。</label>
+   <button className="run-spatial-button" disabled={busy||!saved.zones.length||!saved.points.length||!crsConfirmed} onClick={()=>void runSpatial()}>{busy?'正在计算…':'运行点面空间关联'}</button>
    {spatialError&&<div className="spatial-error">{spatialError}</div>}
    {spatial&&<div className="spatial-results">
     <div className="spatial-result-metrics"><div><b>{spatial.matched_count}</b><span>唯一匹配</span></div><div><b>{spatial.unmatched_count}</b><span>未匹配</span></div><div><b>{spatial.ambiguous_count}</b><span>多重匹配</span></div></div>
