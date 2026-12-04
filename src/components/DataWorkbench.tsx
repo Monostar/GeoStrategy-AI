@@ -47,7 +47,7 @@ function validateRows(kind:Exclude<DatasetKind,'geojson'>,rows:Record<string,str
 }
 function readSaved():{zones:Zone[];points:SpatialPoint[];apiBase:string}{
  try{const raw=localStorage.getItem(STORAGE_KEY);if(raw){const value=JSON.parse(raw);return {zones:Array.isArray(value.zones)?value.zones:[],points:Array.isArray(value.points)?value.points:[],apiBase:typeof value.apiBase==='string'?value.apiBase:''}}}catch{/* Ignore stale or inaccessible browser storage */}
- return {zones:[],points:[],apiBase:import.meta.env.DEV?'http://127.0.0.1:8000':''};
+ return {zones:[],points:[],apiBase:'http://127.0.0.1:8000'};
 }
 export default function DataWorkbench({onImported}:Props){
  const[kind,setKind]=useState<DatasetKind>('indicators');const[log,setLog]=useState<ImportLog|null>(null);const[errors,setErrors]=useState<string[]>([]);
