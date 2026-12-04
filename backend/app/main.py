@@ -4,6 +4,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.analysis import calculate_trend, minmax_normalize, weighted_score
+from app.spatial import point_in_polygon
 
 app = FastAPI(
     title="GeoStrategy AI API",
@@ -74,5 +75,17 @@ def analysis_score(payload: dict[str, Any]):
             min_coverage=payload.get("min_coverage", 0.8),
             hard_constraints_pass=payload.get("hard_constraints_pass", False),
         )
+    except (TypeError, ValueError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.post("/api/spatial/point-in-polygon")
+def spatial_point_in_polygon(payload: dict[str, Any]):
+    zones = payload.get("zones")
+    points = payload.get("points")
+    if not isinstance(zones, list) or not isinstance(points, list):
+        raise HTTPException(status_code=422, detail="zones and points must both be lists")
+    try:
+        return point_in_polygon(zones, points)
     except (TypeError, ValueError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
