@@ -72,7 +72,7 @@ def analysis_score(payload: dict[str, Any]):
         return weighted_score(
             criteria,
             min_coverage=payload.get("min_coverage", 0.8),
-            hard_constraints_pass=payload.get("hard_constraints_pass", True),
+            hard_constraints_pass=payload.get("hard_constraints_pass", False),
         )
     except (TypeError, ValueError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
