@@ -132,9 +132,9 @@ def agent_capabilities():
             {"id": "group_summary", "label": "分组与结构分析"},
             {"id": "trend_analysis", "label": "年度趋势分析"},
             {"id": "spatial_readiness", "label": "空间数据与 CRS 预检"},
-            {"id": "catalog_search", "label": "嘉定空间数据图层目录检索"},
         ],
         "limits": {"max_rows": 3000, "max_columns": 100, "max_message_chars": 8000},
+        "metadata_catalog": {"available": True, "search_endpoint": "/api/catalog/layers", "detail_endpoint": "/api/catalog/layers/{layer_id}", "source_features_loaded": False},
         "persistence": "上传数据不持久化；嘉定GDB目前仅建立元数据目录，尚未入库",
     }
 
