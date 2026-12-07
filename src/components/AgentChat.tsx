@@ -86,7 +86,7 @@ export default function AgentChat(){
   try{
    let answer:Message;
    if(apiUrl.trim()){
-    const response=await fetch(apiUrl.trim().replace(/\/$/,'')+'/api/agent/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:question,dataset})});
+    const response=await fetch(apiUrl.trim().replace(/\/$/,'')+'/api/agent/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:question,dataset,history:messages.slice(-10).map(({role,content})=>({role,content}))})});
     if(!response.ok)throw new Error(`Agent API 返回 ${response.status}：${await response.text()}`);
     const data=await response.json();answer={role:'assistant',content:data.message,mode:data.mode,steps:data.steps,results:data.tool_results};
    }else answer=localAgent(question,dataset);
