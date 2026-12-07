@@ -1,5 +1,4 @@
 import {lazy,Suspense,useMemo,useState} from 'react';
-import {INDUSTRIES,type IndustryId} from './data/schema';
 
 const MapPanel=lazy(()=>import('./components/MapPanel'));
 const DataWorkbench=lazy(()=>import('./components/DataWorkbench'));
@@ -30,12 +29,9 @@ function planFor(task:string){
 }
 export default function App(){
  const[tab,setTab]=useState<Tab>('workspace');
- const[industry,setIndustry]=useState<IndustryId|'all'>('all');
  const[counts,setCounts]=useState<Counts>({indicators:0,enterprises:0,sources:0,geojson:0});
  const[task,setTask]=useState('');
  const[plan,setPlan]=useState<string[]|null>(null);
- const[selectedProject,setSelectedProject]=useState(false);
- const selectedIndustry=industry==='all'?'全部产业':INDUSTRIES.find(item=>item.id===industry)?.label;
  const coverage=useMemo(()=>[
   {label:'指标记录',value:counts.indicators,unit:'条'},
   {label:'企业记录',value:counts.enterprises,unit:'家'},
