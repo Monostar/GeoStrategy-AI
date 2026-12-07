@@ -53,33 +53,41 @@ function localAgent(message:string,dataset?:Dataset):Message{
   const fields=dataset.columns.map(field=>{const values=rows.map(r=>toNumber(r[field])).filter((v):v is number=>v!==null);return values.length?{field,count:values.length,sum:values.reduce((a,b)=>a+b,0),mean:values.reduce((a,b)=>a+b,0)/values.length,min:Math.min(...values),max:Math.max(...values)}:null}).filter(Boolean);
   results.push({tool:'numeric_summary',fields,note:'只统计可解析数值；未推断单位。'});steps.push('计算数值字段描述统计');
  }
- return {role:'assistant',mode:'local_tools',content:summarizeResults(results,dataset)+'\\n\\n以上是基于当前数据执行的统计结果。你可以继续追问具体行业、比较差异或要求进一步分析。',steps,results};
+ return {role:'assistant',mode:'local_tools',content:summarizeResults(results,dataset)+'\n\n如果你希望，我可以继续比较重点产业，或把这些统计结果整理成产业研究判断。',steps,results};
 }
 function summarizeResults(results:ToolResult[],dataset:Dataset):string{
  const lines:string[]=[];
  for(const r of results){
   if(r.tool==='group_summary'){
-   const groups=(r.groups as Array<{group:string;count:number}>|undefined)??[];
-   const total=groups.reduce((n,g)=>n+g.count,0);
-   lines.push('按“'+String(r.group_by)+'”统计，共有 '+groups.length+' 个类别，覆盖 '+total+' 条记录。');
-   if(groups.length)lines.push('数量排名靠前的类别：'+groups.slice(0,5).map((g,i)=>(i+1)+'. '+g.group+'（'+g.count+'）').join('；')+'。');
-   if(r.value_field)lines.push('同时对数值字段“'+String(r.value_field)+'”进行了汇总。');
+   const groups=(r.groups as Array<{group:string;count:number;sum:number|null;mean:number|null}>|undefined)??[];
+   const metric=String(r.value_field??'');
+   const ranked=[...groups].sort((a,b)=>metric?(Number(b.sum??0)-Number(a.sum??0)):(b.count-a.count));
+   const total=metric?ranked.reduce((n,g)=>n+Number(g.sum??0),0):ranked.reduce((n,g)=>n+g.count,0);
+   lines.push('本次按“'+String(r.group_by)+'”对 '+Number(r.row_count??dataset.rows.length).toLocaleString()+' 条记录进行分组。共识别 '+groups.length+' 个类别。');
+   if(ranked.length){
+    const top=ranked.slice(0,5);
+    lines.push((metric?'按“'+metric+'”汇总值':'按记录数')+'排名前五：'+top.map((g,i)=>{const value=metric?Number(g.sum??0):g.count;const share=total?value/total*100:0;return (i+1)+'. '+g.group+'（'+value.toLocaleString()+(metric?'，占所列类别总量 '+share.toFixed(1)+'%':' 条记录')+'）'}).join('；')+'。');
+    if(metric&&total){
+     const top2=ranked.slice(0,2).reduce((n,g)=>n+Number(g.sum??0),0),top5=ranked.slice(0,5).reduce((n,g)=>n+Number(g.sum??0),0);
+     lines.push('结构特征：前两类合计占 '+(top2/total*100).toFixed(1)+'%，前五类合计占 '+(top5/total*100).toFixed(1)+'%。这反映所列类别中的数量集中程度，不等同于全区产业集中度。');
+    }
+   }
   }else if(r.tool==='profile_dataset'){
    const fields=(r.fields as Array<{name:string;missing:number}>|undefined)??[];
    const missing=fields.filter(x=>x.missing>0);
-   lines.push('数据检查完成：'+Number(r.row_count).toLocaleString()+' 条记录、'+Number(r.column_count)+' 个字段。');
-   lines.push(missing.length?'存在缺失值的字段：'+missing.slice(0,8).map(x=>x.name+'（缺失 '+x.missing+'）').join('、')+'。':'本次检查的字段没有发现缺失值。');
+   lines.push('数据概况：共 '+Number(r.row_count).toLocaleString()+' 条记录、'+Number(r.column_count)+' 个字段。');
+   lines.push(missing.length?'缺失值较多的字段：'+missing.slice(0,8).map(x=>x.name+'（缺失 '+x.missing+'）').join('、')+'。':'本次检查未发现字段缺失值。');
   }else if(r.tool==='numeric_summary'){
    const fields=(r.fields as Array<{field:string;sum:number;mean:number;min:number;max:number}>|undefined)??[];
-   lines.push('数值统计完成：'+fields.slice(0,6).map(x=>x.field+'总量 '+x.sum.toLocaleString()+'，均值 '+x.mean.toFixed(2)+'，范围 '+x.min+'—'+x.max).join('；')+'。');
+   lines.push('数值字段统计：'+fields.slice(0,6).map(x=>x.field+'合计 '+x.sum.toLocaleString()+'、均值 '+x.mean.toFixed(2)+'、范围 '+x.min+'—'+x.max).join('；')+'。');
   }else if(r.tool==='trend_analysis'){
    const points=(r.points as Array<{year:number;value:number;yoy_percent:number|null}>|undefined)??[];
-   lines.push(points.length?'年度趋势：'+points.map(p=>p.year+'年均值 '+p.value.toFixed(2)+(p.yoy_percent===null?'':'（同比 '+p.yoy_percent.toFixed(1)+'%）')).join('；')+'。':'没有足够的有效年份和数值记录计算趋势。');
+   lines.push(points.length?'年度变化：'+points.map(p=>p.year+'年均值 '+p.value.toFixed(2)+(p.yoy_percent===null?'':'（同比 '+p.yoy_percent.toFixed(1)+'%）')).join('；')+'。':'有效年份不足，无法计算趋势。');
   }else if(r.tool==='spatial_readiness'){
-   lines.push(r.ready_for_metric_analysis?'空间数据已声明坐标参考信息，仍需核验准确性后开展空间计算。':'暂不适合进行面积、距离或空间叠加分析：坐标参考信息缺失或数据没有空间几何。');
+   lines.push(r.ready_for_metric_analysis?'数据声明了坐标参考信息，但仍需核验坐标系后才能开展面积、距离等计算。':'当前缺少可验证的空间参考信息，不应直接开展面积、距离或空间叠加分析。');
   }
  }
- if(dataset.sourceNote)lines.push('数据口径提醒：'+dataset.sourceNote);
+ if(dataset.sourceNote)lines.push('数据边界：'+dataset.sourceNote);
  return lines.join('\n\n');
 }
 function pretty(value:unknown){return JSON.stringify(value,null,2)}
