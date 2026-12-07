@@ -19,14 +19,6 @@ const toolGroups=[
   {title:'空间分析',desc:'把地理位置转化为空间证据',items:['空间叠加与区域统计','缓冲区与邻近分析','核密度与空间集聚','网络可达性分析','用地与选址适宜性']},
   {title:'研究分析',desc:'支持复杂研究任务与决策',items:['产业链与企业关系识别','政策与文档证据提取','市场与竞争格局分析','情景模拟与敏感性分析','研究报告与图表生成']}
 ];
-function planFor(task:string){
- const t=task.toLowerCase();
- const steps=['理解研究目标与分析范围','检查已连接的数据集、来源、年份和字段','选择可复核的分析方法与工具','执行计算并检查异常、缺失和口径冲突','组织地图、图表、结论与证据清单'];
- if(/空间|园区|地块|距离|地图|选址/.test(t))steps.splice(2,0,'检查坐标参考系（CRS）、几何有效性与空间范围');
- if(/产业|企业|产业链|集群|园区/.test(t))steps.splice(2,0,'识别产业分类、企业实体及产业链环节');
- if(/报告|研究|政策|文档/.test(t))steps.splice(2,0,'提取文档证据并区分来源事实、推断和待验证问题');
- return steps;
-}
 export default function App(){
  const[tab,setTab]=useState<Tab>('workspace');
  const[counts,setCounts]=useState<Counts>({indicators:0,enterprises:0,sources:0,geojson:0});
