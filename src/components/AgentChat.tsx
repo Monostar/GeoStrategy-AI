@@ -1,5 +1,7 @@
 import {useMemo,useRef,useState} from 'react';
 
+function toNumber(value:unknown):number|null{if(value===null||value===undefined||value==='')return null;const n=typeof value==='number'?value:Number(String(value).replace(/,/g,''));return Number.isFinite(n)?n:null;}
+
 type Dataset={filename:string;columns:string[];rows:Record<string,unknown>[];kind?:string;crs?:string|null;features?:unknown[]};
 type ToolResult={tool:string;[key:string]:unknown};
 type Message={role:'user'|'assistant';content:string;mode?:string;steps?:string[];results?:ToolResult[]};
@@ -40,15 +42,15 @@ function localAgent(message:string,dataset?:Dataset):Message{
  }
  if(/分组|结构|行业|类别|分类|园区|地区/.test(text)){
   const field=dataset.columns.find(c=>/行业|类别|产业|园区|地区|区县|类型/.test(c));
-  if(field){const counts=new Map<string,number>();rows.forEach(r=>{const k=String(r[field]??'(空值)');counts.set(k,(counts.get(k)??0)+1)});results.push({tool:'group_summary',group_by:field,groups:[...counts].sort((a,b)=>b[1]-a[1]).slice(0,20).map(([group,count])=>({group,count}))});steps.push(`按“${field}”分组统计`)}
+  if(field){const metric=dataset.columns.find(c=>c!==field&&rows.some(r=>toNumber(r[c])!==null));const groups=new Map<string,{count:number;values:number[]}>();rows.forEach(r=>{const k=String(r[field]??'(空值)'),g=groups.get(k)??{count:0,values:[]};g.count++;const v=metric?toNumber(r[metric]):null;if(v!==null)g.values.push(v);groups.set(k,g)});results.push({tool:'group_summary',group_by:field,value_field:metric??null,groups:[...groups].sort((a,b)=>b[1].count-a[1].count).slice(0,20).map(([group,g])=>({group,count:g.count,value_count:g.values.length,sum:g.values.length?g.values.reduce((a,b)=>a+b,0):null,mean:g.values.length?g.values.reduce((a,b)=>a+b,0)/g.values.length:null}))});steps.push(`按“${field}”分组统计${metric?`及汇总“${metric}”`:''}`)}
  }
  if(/趋势|同比|增长|年度/.test(text)){
   const year=dataset.columns.find(c=>/年份|年度|year|时间/.test(c.toLowerCase()));
-  const metric=dataset.columns.find(c=>c!==year&&rows.some(r=>r[c]!==null&&Number.isFinite(Number(r[c]))));
-  if(year&&metric){const agg=new Map<number,number[]>();rows.forEach(r=>{const y=Number(r[year]),v=Number(r[metric]);if(Number.isFinite(y)&&Number.isFinite(v)){const a=agg.get(y)??[];a.push(v);agg.set(y,a)}});const points=[...agg].sort((a,b)=>a[0]-b[0]).map(([y,v],i,arr)=>({year:y,value:v.reduce((a,b)=>a+b,0)/v.length,records:v.length,yoy_percent:i&&y===arr[i-1][0]+1&&arr[i-1][1].length?((v.reduce((a,b)=>a+b,0)/v.length)/(arr[i-1][1].reduce((a,b)=>a+b,0)/arr[i-1][1].length)-1)*100:null}));results.push({tool:'trend_analysis',year_field:year,value_field:metric,points,note:'同一年多条记录取均值；仅连续年份计算同比。'});steps.push('计算年度趋势')}
+  const metric=dataset.columns.find(c=>c!==year&&rows.some(r=>toNumber(r[c])!==null));
+  if(year&&metric){const agg=new Map<number,number[]>();rows.forEach(r=>{const y=toNumber(r[year]),v=toNumber(r[metric]);if(y!==null&&v!==null){const a=agg.get(y)??[];a.push(v);agg.set(y,a)}});const points=[...agg].sort((a,b)=>a[0]-b[0]).map(([y,v],i,arr)=>({year:y,value:v.reduce((a,b)=>a+b,0)/v.length,records:v.length,yoy_percent:i&&y===arr[i-1][0]+1&&arr[i-1][1].length&&arr[i-1][1].reduce((a,b)=>a+b,0)!==0?((v.reduce((a,b)=>a+b,0)/v.length)/(arr[i-1][1].reduce((a,b)=>a+b,0)/arr[i-1][1].length)-1)*100:null}));results.push({tool:'trend_analysis',year_field:year,value_field:metric,points,note:'同一年多条记录取均值；仅连续年份计算同比。'});steps.push('计算年度趋势')}
  }
  if(/统计|数值|均值|总量|汇总/.test(text)&&!results.some(x=>x.tool==='group_summary'||x.tool==='trend_analysis')){
-  const fields=dataset.columns.map(field=>{const values=rows.map(r=>Number(r[field])).filter(v=>Number.isFinite(v));return values.length?{field,count:values.length,sum:values.reduce((a,b)=>a+b,0),mean:values.reduce((a,b)=>a+b,0)/values.length,min:Math.min(...values),max:Math.max(...values)}:null}).filter(Boolean);
+  const fields=dataset.columns.map(field=>{const values=rows.map(r=>toNumber(r[field])).filter((v):v is number=>v!==null);return values.length?{field,count:values.length,sum:values.reduce((a,b)=>a+b,0),mean:values.reduce((a,b)=>a+b,0)/values.length,min:Math.min(...values),max:Math.max(...values)}:null}).filter(Boolean);
   results.push({tool:'numeric_summary',fields,note:'只统计可解析数值；未推断单位。'});steps.push('计算数值字段描述统计');
  }
  return {role:'assistant',mode:'local_tools',content:'我已在你上传的数据上执行本地分析工具。结果只代表这份文件中的记录；数据的年份、单位和统计口径仍需结合来源确认。你可以继续指定字段或提出下一步问题。',steps,results};
@@ -60,7 +62,7 @@ export default function AgentChat(){
  const [input,setInput]=useState('');
  const [dataset,setDataset]=useState<Dataset>();
  const [busy,setBusy]=useState(false);
- const [apiUrl,setApiUrl]=useState('');
+ const [apiUrl,setApiUrl]=useState(()=>typeof window!=='undefined'?(window.localStorage.getItem('geostrategy-agent-api-url')??''):'');
  const [showSettings,setShowSettings]=useState(false);
  const [error,setError]=useState('');
  const fileRef=useRef<HTMLInputElement>(null);
@@ -99,7 +101,7 @@ export default function AgentChat(){
    <div><div className="eyebrow">INTERACTIVE ANALYSIS AGENT</div><h1>把研究任务交给 Agent。</h1><p>上传数据、提出问题，查看它选择了什么工具、执行了什么计算。</p></div>
    <div className="agent-head-actions"><span className="agent-state"><i/>本地工具可用</span><button onClick={()=>setShowSettings(v=>!v)}>⚙ 连接设置</button></div>
   </div>
-  {showSettings&&<div className="agent-settings"><label>后端 API 地址（可选）</label><input value={apiUrl} onChange={e=>setApiUrl(e.target.value)} placeholder="例如：https://你的后端域名"/><small>留空使用浏览器本地分析工具。填写已部署的 FastAPI 地址后，可调用服务端 Agent；配置 OPENAI_API_KEY 后启用大模型工具编排。不要把 API Key 填在这里。</small></div>}
+  {showSettings&&<div className="agent-settings"><label>后端 API 地址（可选）</label><input value={apiUrl} onChange={e=>{setApiUrl(e.target.value);window.localStorage.setItem('geostrategy-agent-api-url',e.target.value)}} placeholder="例如：https://你的后端域名"/><small>留空使用浏览器本地分析工具。填写已部署的 FastAPI 地址后，可调用服务端 Agent；配置 OPENAI_API_KEY 后启用大模型工具编排。不要把 API Key 填在这里。</small></div>}
   <div className="agent-body">
    <div className="agent-toolbar"><div className="dataset-pill"><span className="dataset-dot"/><span>{dataset?dataset.filename:'尚未载入数据'}</span>{dataset&&<small>{dataset.rows.length.toLocaleString()} 行 · {dataset.columns.length} 列</small>}</div><div className="agent-toolbar-actions"><span>{toolCount} 次工具结果</span><button onClick={()=>fileRef.current?.click()}>＋ 上传数据</button><input ref={fileRef} type="file" accept=".csv,.json,.geojson" hidden onChange={e=>attach(e.target.files?.[0])}/></div></div>
    {error&&<div className="agent-error">{error}</div>}
