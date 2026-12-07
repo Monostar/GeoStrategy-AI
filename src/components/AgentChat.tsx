@@ -1,8 +1,9 @@
 import {useMemo,useRef,useState} from 'react';
+import {jiadingIndustryDemo} from '../data/jiadingAgentDemo';
 
 function toNumber(value:unknown):number|null{if(value===null||value===undefined||value==='')return null;const n=typeof value==='number'?value:Number(String(value).replace(/,/g,''));return Number.isFinite(n)?n:null;}
 
-type Dataset={filename:string;columns:string[];rows:Record<string,unknown>[];kind?:string;crs?:string|null;features?:unknown[]};
+type Dataset={filename:string;columns:string[];rows:Record<string,unknown>[];kind?:string;crs?:string|null;features?:unknown[];sourceNote?:string};
 type ToolResult={tool:string;[key:string]:unknown};
 type Message={role:'user'|'assistant';content:string;mode?:string;steps?:string[];results?:ToolResult[]};
 
@@ -53,7 +54,7 @@ function localAgent(message:string,dataset?:Dataset):Message{
   const fields=dataset.columns.map(field=>{const values=rows.map(r=>toNumber(r[field])).filter((v):v is number=>v!==null);return values.length?{field,count:values.length,sum:values.reduce((a,b)=>a+b,0),mean:values.reduce((a,b)=>a+b,0)/values.length,min:Math.min(...values),max:Math.max(...values)}:null}).filter(Boolean);
   results.push({tool:'numeric_summary',fields,note:'只统计可解析数值；未推断单位。'});steps.push('计算数值字段描述统计');
  }
- return {role:'assistant',mode:'local_tools',content:'我已在你上传的数据上执行本地分析工具。结果只代表这份文件中的记录；数据的年份、单位和统计口径仍需结合来源确认。你可以继续指定字段或提出下一步问题。',steps,results};
+ return {role:'assistant',mode:'local_tools',content:'我已在当前数据上执行本地分析工具。结果只代表这份文件中的记录；数据的年份、单位和统计口径仍需结合来源确认。'+(dataset.sourceNote?'\n\n数据说明：'+dataset.sourceNote:'')+' 你可以继续指定字段或提出下一步问题。',steps,results};
 }
 function pretty(value:unknown){return JSON.stringify(value,null,2)}
 
@@ -68,6 +69,11 @@ export default function AgentChat(){
  const fileRef=useRef<HTMLInputElement>(null);
  const canSend=Boolean(input.trim())&&!busy;
  const toolCount=useMemo(()=>messages.reduce((n,m)=>n+(m.results?.length??0),0),[messages]);
+ function loadJiadingDemo(){
+  const demo:Dataset={...jiadingIndustryDemo,columns:[...jiadingIndustryDemo.columns],rows:jiadingIndustryDemo.rows.map(r=>({...r}))};
+  setDataset(demo);setError('');
+  setMessages(old=>[...old,{role:'assistant',content:'已载入嘉定区高新技术企业行业结构演示数据：'+demo.rows.length+' 个已核对行业类别。\n\n'+demo.sourceNote}]);
+ }
  async function attach(file?:File){
   if(!file)return;setError('');
   try{
@@ -103,7 +109,7 @@ export default function AgentChat(){
   </div>
   {showSettings&&<div className="agent-settings"><label>后端 API 地址（可选）</label><input value={apiUrl} onChange={e=>{setApiUrl(e.target.value);window.localStorage.setItem('geostrategy-agent-api-url',e.target.value)}} placeholder="例如：https://你的后端域名"/><small>留空使用浏览器本地分析工具。填写已部署的 FastAPI 地址后，可调用服务端 Agent；配置 OPENAI_API_KEY 后启用大模型工具编排。不要把 API Key 填在这里。</small></div>}
   <div className="agent-body">
-   <div className="agent-toolbar"><div className="dataset-pill"><span className="dataset-dot"/><span>{dataset?dataset.filename:'尚未载入数据'}</span>{dataset&&<small>{dataset.rows.length.toLocaleString()} 行 · {dataset.columns.length} 列</small>}</div><div className="agent-toolbar-actions"><span>{toolCount} 次工具结果</span><button onClick={()=>fileRef.current?.click()}>＋ 上传数据</button><input ref={fileRef} type="file" accept=".csv,.json,.geojson" hidden onChange={e=>attach(e.target.files?.[0])}/></div></div>
+   <div className="agent-toolbar"><div className="dataset-pill"><span className="dataset-dot"/><span>{dataset?dataset.filename:'尚未载入数据'}</span>{dataset&&<small>{dataset.rows.length.toLocaleString()} 行 · {dataset.columns.length} 列</small>}</div><div className="agent-toolbar-actions"><span>{toolCount} 次工具结果</span><button onClick={loadJiadingDemo}>载入嘉定示范数据</button><button onClick={()=>fileRef.current?.click()}>＋ 上传数据</button><input ref={fileRef} type="file" accept=".csv,.json,.geojson" hidden onChange={e=>attach(e.target.files?.[0])}/></div></div>
    {error&&<div className="agent-error">{error}</div>}
    <div className="agent-messages">
     {messages.map((m,i)=><article className={`agent-message ${m.role}`} key={i}>
