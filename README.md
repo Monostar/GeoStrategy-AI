@@ -100,4 +100,6 @@ GitHub Pages 仅托管静态前端。浏览器本地模式无需后端即可执�
 ## 嘉定空间数据接入
 
 - [嘉定空间数据接入基线与 CRS 核验记录](docs/data/JIADING_SPATIAL_DATA.md)
+- [嘉定数据字典（第一版）](docs/data/JIADING_DATA_DICTIONARY.md)
+- 元数据目录 API：GET /api/catalog/layers、GET /api/catalog/layers/{layer_id}（仅目录，不代表原始要素已入库）
 - 使用 `python scripts/inspect_gdb.py <source.gdb.zip|source.gdb> --output data/jiading/generated` 生成可重复的图层清单。脚本不会推断、指定或转换 CRS。
