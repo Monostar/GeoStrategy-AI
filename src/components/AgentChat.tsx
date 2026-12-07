@@ -32,29 +32,34 @@ function parseGeoJson(source:string):Dataset{
  return {filename:'GeoJSON 文件',columns,rows,kind:'geojson',crs,features};
 }
 function localAgent(message:string,dataset?:Dataset):Message{
- if(!dataset)return {role:'assistant',mode:'local_tools',content:'我可以先帮你拆解研究任务，但要真正计算结果，需要你上传数据文件。当前本地模式支持 CSV 表格和 GeoJSON；上传后可以执行数据画像、数值统计、分组分析、年度趋势和空间数据预检。\n\n当前没有连接大模型服务，所以我不会把规则判断伪装成 AI 推理。'};
- const rows=dataset.rows,text=message.toLowerCase(),results:ToolResult[]=[],steps=['读取本次会话上传的数据','根据任务描述选择分析工具'];
- if(/空间|crs|坐标|地理|geojson|选址|缓冲/.test(text)){
-  results.push({tool:'spatial_readiness',kind:dataset.kind??'table',feature_count:dataset.features?.length??0,crs:dataset.crs??null,ready_for_metric_analysis:Boolean(dataset.crs),warning:dataset.kind==='geojson'&&!dataset.crs?'GeoJSON 未显式声明 CRS；本工具不推断坐标系，不执行面积、距离和叠加计算。':'表格本身不包含可验证的空间几何。'});
+ if(!dataset)return {role:'assistant',mode:'local_tools',content:summarizeResults(results,dataset)+'\\n\\n以上是基于当前数据执行的统计结果。你可以继续追问具体行业、比较差异或要求进一步分析。',steps,results};
+}
+function summarizeResults(results:ToolResult[],dataset:Dataset):string{
+ const lines:string[]=[];
+ for(const r of results){
+  if(r.tool==='group_summary'){
+   const groups=(r.groups as Array<{group:string;count:number}>|undefined)??[];
+   const total=groups.reduce((n,g)=>n+g.count,0);
+   lines.push('按“'+String(r.group_by)+'”统计，共有 '+groups.length+' 个类别，覆盖 '+total+' 条记录。');
+   if(groups.length)lines.push('数量排名靠前的类别：'+groups.slice(0,5).map((g,i)=>(i+1)+'. '+g.group+'（'+g.count+'）').join('；')+'。');
+   if(r.value_field)lines.push('同时对数值字段“'+String(r.value_field)+'”进行了汇总。');
+  }else if(r.tool==='profile_dataset'){
+   const fields=(r.fields as Array<{name:string;missing:number}>|undefined)??[];
+   const missing=fields.filter(x=>x.missing>0);
+   lines.push('数据检查完成：'+Number(r.row_count).toLocaleString()+' 条记录、'+Number(r.column_count)+' 个字段。');
+   lines.push(missing.length?'存在缺失值的字段：'+missing.slice(0,8).map(x=>x.name+'（缺失 '+x.missing+'）').join('、')+'。':'本次检查的字段没有发现缺失值。');
+  }else if(r.tool==='numeric_summary'){
+   const fields=(r.fields as Array<{field:string;sum:number;mean:number;min:number;max:number}>|undefined)??[];
+   lines.push('数值统计完成：'+fields.slice(0,6).map(x=>x.field+'总量 '+x.sum.toLocaleString()+'，均值 '+x.mean.toFixed(2)+'，范围 '+x.min+'—'+x.max).join('；')+'。');
+  }else if(r.tool==='trend_analysis'){
+   const points=(r.points as Array<{year:number;value:number;yoy_percent:number|null}>|undefined)??[];
+   lines.push(points.length?'年度趋势：'+points.map(p=>p.year+'年均值 '+p.value.toFixed(2)+(p.yoy_percent===null?'':'（同比 '+p.yoy_percent.toFixed(1)+'%）')).join('；')+'。':'没有足够的有效年份和数值记录计算趋势。');
+  }else if(r.tool==='spatial_readiness'){
+   lines.push(r.ready_for_metric_analysis?'空间数据已声明坐标参考信息，仍需核验准确性后开展空间计算。':'暂不适合进行面积、距离或空间叠加分析：坐标参考信息缺失或数据没有空间几何。');
+  }
  }
- if(/字段|数据概况|数据质量|缺失|画像|检查|看看数据/.test(text)||!results.length){
-  const fields=dataset.columns.map(name=>{const values=rows.map(r=>r[name]),valid=values.filter(v=>v!==null&&v!==undefined&&v!=='');const numeric=valid.filter(v=>typeof v==='number'||(typeof v==='string'&&v.trim()!==''&&Number.isFinite(Number(v))));return {name,non_empty:valid.length,missing:rows.length-valid.length,inferred_type:numeric.length===valid.length&&valid.length?'number':valid.length?'text':'unknown',examples:valid.slice(0,3).map(v=>String(v).slice(0,80))}});
-  results.push({tool:'profile_dataset',row_count:rows.length,column_count:dataset.columns.length,fields});steps.push('执行字段画像与缺失值检查');
- }
- if(/分组|结构|行业|类别|分类|园区|地区/.test(text)){
-  const field=dataset.columns.find(c=>/行业|类别|产业|园区|地区|区县|类型/.test(c));
-  if(field){const metric=dataset.columns.find(c=>c!==field&&rows.some(r=>toNumber(r[c])!==null));const groups=new Map<string,{count:number;values:number[]}>();rows.forEach(r=>{const k=String(r[field]??'(空值)'),g=groups.get(k)??{count:0,values:[]};g.count++;const v=metric?toNumber(r[metric]):null;if(v!==null)g.values.push(v);groups.set(k,g)});results.push({tool:'group_summary',group_by:field,value_field:metric??null,groups:[...groups].sort((a,b)=>b[1].count-a[1].count).slice(0,20).map(([group,g])=>({group,count:g.count,value_count:g.values.length,sum:g.values.length?g.values.reduce((a,b)=>a+b,0):null,mean:g.values.length?g.values.reduce((a,b)=>a+b,0)/g.values.length:null}))});steps.push(`按“${field}”分组统计${metric?`及汇总“${metric}”`:''}`)}
- }
- if(/趋势|同比|增长|年度/.test(text)){
-  const year=dataset.columns.find(c=>/年份|年度|year|时间/.test(c.toLowerCase()));
-  const metric=dataset.columns.find(c=>c!==year&&rows.some(r=>toNumber(r[c])!==null));
-  if(year&&metric){const agg=new Map<number,number[]>();rows.forEach(r=>{const y=toNumber(r[year]),v=toNumber(r[metric]);if(y!==null&&v!==null){const a=agg.get(y)??[];a.push(v);agg.set(y,a)}});const points=[...agg].sort((a,b)=>a[0]-b[0]).map(([y,v],i,arr)=>({year:y,value:v.reduce((a,b)=>a+b,0)/v.length,records:v.length,yoy_percent:i&&y===arr[i-1][0]+1&&arr[i-1][1].length&&arr[i-1][1].reduce((a,b)=>a+b,0)!==0?((v.reduce((a,b)=>a+b,0)/v.length)/(arr[i-1][1].reduce((a,b)=>a+b,0)/arr[i-1][1].length)-1)*100:null}));results.push({tool:'trend_analysis',year_field:year,value_field:metric,points,note:'同一年多条记录取均值；仅连续年份计算同比。'});steps.push('计算年度趋势')}
- }
- if(/统计|数值|均值|总量|汇总/.test(text)&&!results.some(x=>x.tool==='group_summary'||x.tool==='trend_analysis')){
-  const fields=dataset.columns.map(field=>{const values=rows.map(r=>toNumber(r[field])).filter((v):v is number=>v!==null);return values.length?{field,count:values.length,sum:values.reduce((a,b)=>a+b,0),mean:values.reduce((a,b)=>a+b,0)/values.length,min:Math.min(...values),max:Math.max(...values)}:null}).filter(Boolean);
-  results.push({tool:'numeric_summary',fields,note:'只统计可解析数值；未推断单位。'});steps.push('计算数值字段描述统计');
- }
- return {role:'assistant',mode:'local_tools',content:'我已在当前数据上执行本地分析工具。结果只代表这份文件中的记录；数据的年份、单位和统计口径仍需结合来源确认。'+(dataset.sourceNote?'\n\n数据说明：'+dataset.sourceNote:'')+' 你可以继续指定字段或提出下一步问题。',steps,results};
+ if(dataset.sourceNote)lines.push('数据口径提醒：'+dataset.sourceNote);
+ return lines.join('\\n\\n');
 }
 function pretty(value:unknown){return JSON.stringify(value,null,2)}
 
@@ -117,7 +122,7 @@ export default function AgentChat(){
      <div className="agent-message-content"><div className="agent-message-meta">{m.role==='assistant'?'GEOSTRATEGY AGENT':'YOU'}{m.mode&&<span className={m.mode==='error'?'error-mode':''}>{m.mode==='local_tools'?'本地工具模式':m.mode==='llm_agent'?'大模型 Agent':m.mode==='provider_error'?'模型服务错误':m.mode}</span>}</div>
       <p>{m.content}</p>
       {m.steps&&<div className="agent-steps"><b>执行记录</b>{m.steps.map((s,j)=><span key={j}><i>{String(j+1).padStart(2,'0')}</i>{s}</span>)}</div>}
-      {m.results?.map((r,j)=><details className="agent-tool-result" key={j} open><summary><span>工具执行</span><b>{r.tool}</b></summary><pre>{pretty(r)}</pre></details>)}
+      {m.results?.map((r,j)=><details className="agent-tool-result" key={j}><summary><span>工具执行</span><b>{r.tool}</b></summary><pre>{pretty(r)}</pre></details>)}
      </div>
     </article>)}
     {busy&&<div className="agent-thinking"><span/><span/><span/> Agent 正在执行任务…</div>}
