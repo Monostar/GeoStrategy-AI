@@ -10,8 +10,8 @@ from app.agent import run_agent
 
 app = FastAPI(
     title="GeoStrategy AI API",
-    version="0.4.0",
-    description="Industry intelligence and geospatial analysis API. Analysis endpoints operate only on supplied observations.",
+    version="0.5.0",
+    description="General-purpose AI analysis API with bounded deterministic tools and optional model orchestration.",
 )
 app.add_middleware(
     CORSMiddleware,
