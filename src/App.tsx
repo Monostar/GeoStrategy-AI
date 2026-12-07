@@ -28,7 +28,7 @@ export default function App(){
    <div className="brand-mark">G</div>
    <div className="brand-copy"><strong>GeoStrategy AI</strong><span>通用 AI 分析与决策平台</span></div>
    <nav className="main-nav">{nav.map(([id,label])=><button className={tab===id?'active':''} key={id} onClick={()=>setTab(id)}>{label}</button>)}</nav>
-   <div className="topbar-right"><span className="status-dot"/><span>分析引擎待连接</span><span className="version">PRODUCT FOUNDATION</span></div>
+   <div className="topbar-right"><span className="status-dot"/><span>本地 Agent 已就绪</span><span className="version">AGENT MVP</span></div>
   </header>
   <main className="workspace">
    {tab==='workspace'&&<>
