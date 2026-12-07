@@ -40,3 +40,13 @@
 .point-symbol{border-radius:50%;background:#c88b55;border:2px solid #f2dfca}
 @media(max-width:1050px){.workspace-map-layout{grid-template-columns:1fr}.workspace-map-layout>.agent-shell{padding-top:18px}.map-panel-primary{margin-top:0}.map-panel-primary .map-frame{height:420px}}
 @media(max-width:650px){.map-panel-primary .map-frame{height:340px}.map-layer-row{align-items:flex-start}.map-layer-row em{font-size:8px}}
+
+
+.map-compare{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.map-compare>div>b{display:block;font-size:11px;color:#53647a;margin:0 0 7px}
+.map-compare .map-frame{height:300px}
+.map-compare>div>small{display:block;color:#8995a3;font-size:9px;margin-top:5px}
+.raw-map-frame{height:300px;border:1px solid #e3e9ed;border-radius:8px;overflow:hidden;background:#f4f7f5;position:relative}
+.raw-map-frame svg{width:100%;height:100%;display:block}
+.raw-map-caption{position:absolute;bottom:6px;left:7px;padding:4px 6px;background:#ffffffdf;border-radius:4px;color:#637487;font-size:8px}
+@media(max-width:1050px){.map-compare{grid-template-columns:1fr}.map-compare .map-frame,.raw-map-frame{height:320px}}
