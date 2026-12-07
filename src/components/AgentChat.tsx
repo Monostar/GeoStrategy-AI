@@ -25,7 +25,7 @@ function parseCsv(source:string):{columns:string[];rows:Record<string,unknown>[]
 function parseGeoJson(source:string):Dataset{
  const json=JSON.parse(source);if(json.type!=='FeatureCollection'||!Array.isArray(json.features))throw new Error('JSON 文件不是 GeoJSON FeatureCollection');
  const features=json.features.slice(0,3000);
- const columns=Array.from(new Set(features.flatMap((f:any)=>Object.keys(f.properties??{}).concat(f.geometry?.type?['_geometry_type']:[]))));
+ const columns:string[]=Array.from(new Set<string>(features.flatMap((f:any):string[]=>Object.keys(f.properties??{}).concat(f.geometry?.type?['_geometry_type']:[]))));
  const rows=features.map((f:any)=>({...f.properties,...(f.geometry?.type?{_geometry_type:f.geometry.type}:{})}));
  const crs=json.crs?.properties?.name??null;
  return {filename:'GeoJSON 文件',columns,rows,kind:'geojson',crs,features};
