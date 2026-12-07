@@ -118,6 +118,6 @@ def agent_chat(payload: dict[str, Any]):
     if not isinstance(message, str):
         raise HTTPException(status_code=422, detail="message must be a string")
     try:
-        return run_agent(message, payload.get("dataset"))
+        return run_agent(message, payload.get("dataset"), payload.get("history"))
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
