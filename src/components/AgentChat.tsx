@@ -119,6 +119,6 @@ export default function AgentChat(){
    <div className="agent-input-area"><textarea value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}}} placeholder="例如：检查这份企业名录的数据质量，按行业分类统计企业数量……" rows={3}/><div><span>Enter 发送 · Shift + Enter 换行 · 数据仅在本次会话处理</span><button disabled={!canSend} onClick={send}>{busy?'执行中…':'发送任务 →'}</button></div></div>
   </div>
   <div className="agent-examples"><span>你可以试试：</span>{['检查数据质量和缺失值','按行业分组统计记录数','分析年度变化趋势','检查 GeoJSON 的 CRS 是否可用于空间分析'].map(x=><button key={x} onClick={()=>setInput(x)}>{x}</button>)}</div>
-  <div className="agent-disclaimer">当前版本：可实际执行本地数据工具；大模型推理需要配置服务端模型密钥。暂不支持直接读取 GDB / SHP / PDF，也不会在未确认 CRS 时执行距离和面积计算。</div>
+  <div className="agent-disclaimer">当前版本：可实际执行本地数据工具；大模型推理需要配置服务端模型密钥。若连接后端，上传数据会发送至该后端；启用模型后，任务文本和数据样本会发送给模型服务商。暂不支持直接读取 GDB / SHP / PDF，也不会在未确认 CRS 时执行距离和面积计算。</div>
  </section>;
 }
