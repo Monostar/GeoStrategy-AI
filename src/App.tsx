@@ -1,6 +1,5 @@
 import {lazy,Suspense,useMemo,useState} from 'react';
 
-const MapPanel=lazy(()=>import('./components/MapPanel'));
 const DataWorkbench=lazy(()=>import('./components/DataWorkbench'));
 const MethodLibrary=lazy(()=>import('./components/MethodLibrary'));
 const ScoringWorkbench=lazy(()=>import('./components/ScoringWorkbench'));
