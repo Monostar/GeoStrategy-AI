@@ -32,7 +32,7 @@ function parseGeoJson(source:string):Dataset{
  return {filename:'GeoJSON 文件',columns,rows,kind:'geojson',crs,features};
 }
 function localAgent(message:string,dataset?:Dataset):Message{
- if(!dataset)return {role:'assistant',mode:'local_tools',content:summarizeResults(results,dataset)+'\\n\\n以上是基于当前数据执行的统计结果。你可以继续追问具体行业、比较差异或要求进一步分析。',steps,results};
+ if(!dataset)return {role:'assistant',mode:'local_tools',content:summarizeResults(results,dataset)+'\n\n以上是基于当前数据执行的统计结果。你可以继续追问具体行业、比较差异或要求进一步分析。',steps,results};
 }
 function summarizeResults(results:ToolResult[],dataset:Dataset):string{
  const lines:string[]=[];
@@ -59,7 +59,7 @@ function summarizeResults(results:ToolResult[],dataset:Dataset):string{
   }
  }
  if(dataset.sourceNote)lines.push('数据口径提醒：'+dataset.sourceNote);
- return lines.join('\\n\\n');
+ return lines.join('\n\n');
 }
 function pretty(value:unknown){return JSON.stringify(value,null,2)}
 
