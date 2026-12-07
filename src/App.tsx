@@ -7,13 +7,6 @@ const ScoringWorkbench=lazy(()=>import('./components/ScoringWorkbench'));
 
 type Tab='workspace'|'projects'|'data'|'tools';
 type Counts={indicators:number;enterprises:number;sources:number;geojson:number};
-const suggestions=[
-  '分析一个地区的产业结构、优势产业和发展短板',
-  '识别企业在园区中的空间集聚特征',
-  '评估一组候选地块的开发适宜性',
-  '比较多个地区的经济指标和产业竞争力',
-  '阅读项目资料并形成有证据支撑的研究报告'
-];
 const toolGroups=[
   {title:'数据分析',desc:'从结构化数据中发现规律',items:['数据质量与字段画像','描述统计与分组比较','趋势分析与预测','相关性与回归分析','多指标综合评价']},
   {title:'空间分析',desc:'把地理位置转化为空间证据',items:['空间叠加与区域统计','缓冲区与邻近分析','核密度与空间集聚','网络可达性分析','用地与选址适宜性']},
