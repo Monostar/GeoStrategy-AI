@@ -1,5 +1,6 @@
 import {lazy,Suspense,useMemo,useState} from 'react';
 import AgentChat from './components/AgentChat';
+import MapPanel from './components/MapPanel';
 
 const DataWorkbench=lazy(()=>import('./components/DataWorkbench'));
 const MethodLibrary=lazy(()=>import('./components/MethodLibrary'));
@@ -32,7 +33,7 @@ export default function App(){
   </header>
   <main className="workspace">
    {tab==='workspace'&&<>
-    <AgentChat/>
+    <section className="workspace-map-layout"><AgentChat/><MapPanel/></section>
     <section className="workspace-section-head"><div><h2>从项目继续</h2><p>项目保存研究目标、数据集、任务和分析成果；平台能力在不同项目间复用。</p></div><button className="text-action" onClick={()=>setTab('projects')}>查看全部项目 →</button></section>
     <section className="project-grid">
      <article className="project-card featured-project" onClick={()=>setTab('projects')} role="button" tabIndex={0} onKeyDown={e=>{if(e.key==='Enter')setTab('projects')}}>
