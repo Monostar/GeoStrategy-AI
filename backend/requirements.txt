@@ -6,3 +6,4 @@ shapely>=2.0,<3.0
 sqlalchemy>=2.0,<3.0
 psycopg[binary]>=3.2,<4.0
 fiona>=1.9,<2.0
+pyarrow>=18.0,<25.0
