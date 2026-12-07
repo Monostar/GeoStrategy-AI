@@ -19,11 +19,14 @@ from typing import Any
 MAX_ROWS = 3000
 MAX_COLUMNS = 100
 MAX_CELL_CHARS = 4000
+MAX_DATASET_CHARS = 3_000_000
 
 
 def _dataset_rows(dataset: Any) -> tuple[list[dict[str, Any]], list[str]]:
     if not isinstance(dataset, dict):
         return [], []
+    if len(json.dumps(dataset, ensure_ascii=False, default=str)) > MAX_DATASET_CHARS:
+        raise ValueError("dataset payload exceeds the 3 MB limit")
     rows = dataset.get("rows")
     columns = dataset.get("columns")
     if not isinstance(rows, list) or len(rows) > MAX_ROWS:
