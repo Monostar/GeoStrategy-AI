@@ -6,7 +6,7 @@ GeoStrategy AI 是一个面向研究、咨询、规划、运营和管理决策�
 
 ## 产品能力方向
 
-- AI 工作台：自然语言任务入口、任务规划、工具调用、结果解释和报告交付。
+- AI 工作台：交互式 Agent 对话、数据上传、工具选择与执行记录；可选接入 OpenAI 兼容模型服务。
 - 项目空间：管理项目目标、数据集、分析任务、结果和交付物。
 - 数据管理：CSV、GeoJSON、空间文件、文档和数据库接入，来源与质量管理。
 - 分析工具箱：表格统计、趋势分析、评价模型、GIS 空间分析、产业链分析、文档研究、情景分析等。
@@ -18,14 +18,14 @@ GeoStrategy AI 是一个面向研究、咨询、规划、运营和管理决策�
 - React + TypeScript + Vite
 - MapLibre GL JS
 - ECharts
-- CSV / GeoJSON 基础接入与校验
+- Agent 支持 CSV / GeoJSON 导入、数据画像、描述统计、分组与趋势工具
 - 项目空间、分析工作台、方法库和评价模型的前端骨架
 
 ### 后端
 - FastAPI
 - 趋势分析、指标标准化、多指标评分
 - GeoPandas / Shapely 空间分析基础
-- 点面空间关联 API
+- 点面空间关联 API\n- Agent API：`GET /api/agent/capabilities`、`POST /api/agent/chat`\n- Agent 工具：数据画像、数值统计、分组统计、趋势分析、空间 CRS 预检
 
 ## 在线访问
 https://monostar.github.io/GeoStrategy-AI/
@@ -46,7 +46,7 @@ pip install -r backend/requirements.txt
 uvicorn app.main:app --app-dir backend --reload --port 8000
 ```
 
-API 文档启动后可在 `/docs` 查看。现有接口包括：
+API 文档启动后可在 `/docs` 查看。现有接口包括：\n- `GET /api/agent/capabilities`\n- `POST /api/agent/chat`
 - `POST /api/analysis/trend`
 - `POST /api/analysis/normalize`
 - `POST /api/analysis/score`
@@ -65,7 +65,7 @@ python -m unittest discover -s tests -v
 
 嘉定专项数据库来源为过去咨询项目整理的数据，整体时间不确定；文件名中的 `221114` 不能直接视为统计年份。当前读取的 90 个图层均未暴露可识别的 CRS / CRS WKT，空间叠加和距离计算必须等待坐标系核验。
 
-## 产品设计文档
+## Agent 使用\n\n- [交互式 Agent 使用与部署指南](docs/AGENT_SETUP.md)\n\n## 产品设计文档
 
 - [产品定位与总体架构](docs/PRODUCT_VISION.md)
 - [数据来源与质量规范](DATA_SOURCES.md)
@@ -74,15 +74,17 @@ python -m unittest discover -s tests -v
 
 ## 当前实现边界
 
-目前前端已具备项目/任务入口原型、数据接入工作台、方法库和评价模型；后端具备若干确定性分析接口。但以下能力尚未完成：
-- 公网 AI Agent / 大模型连接与安全密钥管理。
-- 任务规划、真实工具编排、运行队列和任务状态持久化。
-- 服务端项目数据库、用户权限、团队协作和对象存储。
-- SHP / GDB / GPKG 的完整解析与 CRS 识别。
-- PostGIS、企业地理编码、产业链关系识别和完整空间统计。
+当前前端已具备可操作的 Agent 对话界面，支持 CSV / GeoJSON 导入和浏览器本地确定性分析工具；后端新增 Agent API、工具注册表和可选 OpenAI 兼容模型工具调用。未配置模型密钥时，界面明确标注本地工具模式，不冒充大模型推理。
+
+仍未完成：
+- FastAPI 公网部署和生产环境监控。
+- 用户认证、访问控制、速率限制和团队权限。
+- GDB / SHP / GPKG / PDF / DOCX / XLSX 完整解析。
+- PostGIS、企业地理编码、产业链关系识别和完整 GIS 分析。
+- 项目数据库、文件对象存储、后台任务队列与长期运行记录。
 - 自动生成带证据引用的报告和可下载交付物。
 
-前端“分析计划草案”是交互原型，不代表 AI 已经执行任务。GitHub Pages 仅托管静态前端；FastAPI 后端尚未部署为公网服务。CSV / GeoJSON 上传目前在浏览器本地进行基础校验，数据不会自动上传服务器或跨设备同步。
+GitHub Pages 仅托管静态前端。浏览器本地模式无需后端即可执行当前有限工具；连接 FastAPI 后可使用服务端 Agent。具体部署和模型配置见 [Agent 使用与部署指南](docs/AGENT_SETUP.md)。当前不应将未加访问控制的后端用于敏感或机密数据。
 
 ## 数据与分析原则
 

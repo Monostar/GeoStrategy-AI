@@ -6,11 +6,12 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.analysis import calculate_trend, minmax_normalize, weighted_score
 from app.spatial import point_in_polygon
+from app.agent import run_agent
 
 app = FastAPI(
     title="GeoStrategy AI API",
-    version="0.4.0",
-    description="Industry intelligence and geospatial analysis API. Analysis endpoints operate only on supplied observations.",
+    version="0.5.0",
+    description="General-purpose AI analysis API with bounded deterministic tools and optional model orchestration.",
 )
 app.add_middleware(
     CORSMiddleware,
@@ -89,4 +90,34 @@ def spatial_point_in_polygon(payload: dict[str, Any]):
     try:
         return point_in_polygon(zones, points)
     except (TypeError, ValueError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+
+@app.get("/api/agent/capabilities")
+def agent_capabilities():
+    return {
+        "agent": "GeoStrategy AI",
+        "mode": "llm_agent" if os.getenv("OPENAI_API_KEY") else "local_tools",
+        "model_configured": bool(os.getenv("OPENAI_API_KEY")),
+        "tools": [
+            {"id": "profile_dataset", "label": "数据画像与质量检查"},
+            {"id": "numeric_summary", "label": "数值描述统计"},
+            {"id": "group_summary", "label": "分组与结构分析"},
+            {"id": "trend_analysis", "label": "年度趋势分析"},
+            {"id": "spatial_readiness", "label": "空间数据与 CRS 预检"},
+        ],
+        "limits": {"max_rows": 3000, "max_columns": 100, "max_message_chars": 8000},
+        "persistence": "本轮请求内存处理，不保存上传数据",
+    }
+
+
+@app.post("/api/agent/chat")
+def agent_chat(payload: dict[str, Any]):
+    message = payload.get("message")
+    if not isinstance(message, str):
+        raise HTTPException(status_code=422, detail="message must be a string")
+    try:
+        return run_agent(message, payload.get("dataset"), payload.get("history"))
+    except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
