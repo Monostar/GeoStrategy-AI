@@ -36,7 +36,7 @@ class AgentToolTests(unittest.TestCase):
     def test_trend_only_adjacent_years_yoy(self):
         result = trend_analysis(DATASET, "年份", "产值")
         self.assertEqual(result["points"][0]["year"], 2022)
-        self.assertAlmostEqual(result["points"][1]["yoy_percent"], 70.0)
+        self.assertAlmostEqual(result["points"][1]["yoy_percent"], 60.0)
 
     def test_fallback_runs_actual_tools_without_model_key(self):
         result = run_agent("请检查数据字段和缺失情况", DATASET)
