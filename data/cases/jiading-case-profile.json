@@ -1,0 +1,55 @@
+{
+  "id": "jiading-industry-pilot",
+  "name": "上海市嘉定区重点产业与产业空间研究",
+  "type": "regional-industry-analysis",
+  "status": "research-in-progress",
+  "role": "pilot_case",
+  "source": {
+    "file": "产业专项数据库221114.gdb.zip",
+    "provenance": "过去咨询项目整理的数据",
+    "overall_time": "不确定",
+    "filename_token": "221114",
+    "filename_token_interpretation": "文件标识，不作为统计年份",
+    "crs_status": "unknown",
+    "layer_count": 90,
+    "notes": [
+      "图层年份不统一，须逐图层记录",
+      "当前读取时所有图层均未暴露可识别的 CRS / CRS WKT",
+      "未确认授权、保密要求和对外使用范围"
+    ]
+  },
+  "geography": {
+    "name": "上海市嘉定区",
+    "code": "310114",
+    "level": "district"
+  },
+  "themes": [
+    {"id":"automotive","name":"汽车及智能网联新能源汽车","maturity":"established_industry","evidence_status":"historical_dataset_available"},
+    {"id":"biomedical","name":"生物医药与高端医疗器械","maturity":"growth_industry","evidence_status":"partial_industry_proxies"},
+    {"id":"robotics","name":"机器人与具身智能","maturity":"future_industry","evidence_status":"candidate_industry_proxies_only"},
+    {"id":"semiconductor","name":"集成电路及汽车芯片","maturity":"strategic_related_industry","evidence_status":"candidate_industry_proxies_only"}
+  ],
+  "datasets": [
+    {"layer":"高新技术企业2018_2020关联四经普","jiading_records":983,"unique_enterprise_names":983,"secondary_industry":631,"tertiary_industry":352,"time_status":"layer_name_indicates_2018_2020; exact record dates vary","crs_status":"unknown"},
+    {"layer":"手册地均绩效经济总规模统计数据","jiading_park_records":7,"time_status":"not_confirmed","crs_status":"unknown"},
+    {"layer":"规上行业分类","jiading_park_records":7,"time_status":"not_confirmed","units_status":"field units require verification","crs_status":"unknown"},
+    {"layer":"一零四地块","jiading_records":5,"land_area_field":"工业用地面积2017_平方千米","time_status":"land area field explicitly indicates 2017","crs_status":"unknown"}
+  ],
+  "analysis_guardrails": [
+    "Do not treat historical enterprise records as current enterprise counts.",
+    "Do not infer robotics or semiconductor enterprise counts from broad industry classifications.",
+    "Do not mix layer years or statistical scopes without reconciliation.",
+    "Do not calculate overlays, distances, area or accessibility until CRS is resolved.",
+    "Do not treat proximity as evidence of supply-chain relationships.",
+    "Keep source values and units unchanged until metadata is confirmed."
+  ],
+  "next_tasks": [
+    "recover_georeferencing",
+    "build_layer_metadata_catalog",
+    "match_enterprises_to_parks",
+    "verify_industry_chain_entities",
+    "calculate_park_specialization",
+    "analyze_industrial_land_efficiency"
+  ],
+  "report_path": "docs/cases/JIADING_INDUSTRY_STUDY.md"
+}
