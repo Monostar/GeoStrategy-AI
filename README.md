@@ -95,3 +95,9 @@ GitHub Pages 仅托管静态前端。浏览器本地模式无需后端即可执�
 - 空间分析前必须确认 CRS、坐标顺序、单位和几何有效性。
 - 不从空间邻近关系直接推断供应链或业务关系。
 - AI 可以提出假设，但事实、推断和待验证问题必须明确区分。
+
+
+## 嘉定空间数据接入
+
+- [嘉定空间数据接入基线与 CRS 核验记录](docs/data/JIADING_SPATIAL_DATA.md)
+- 使用 `python scripts/inspect_gdb.py <source.gdb.zip|source.gdb> --output data/jiading/generated` 生成可重复的图层清单。脚本不会推断、指定或转换 CRS。
