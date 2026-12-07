@@ -218,7 +218,7 @@ def _fallback(message: str, dataset: Any) -> dict[str, Any]:
     }
 
 
-def _call_model(message: str, dataset: Any) -> dict[str, Any]:
+def _call_model(message: str, dataset: Any, history: list[dict[str, str]] | None = None) -> dict[str, Any]:
     api_key = os.getenv("OPENAI_API_KEY")
     if not api_key:
         return _fallback(message, dataset)
@@ -235,8 +235,11 @@ def _call_model(message: str, dataset: Any) -> dict[str, Any]:
             "将事实、推断、假设分开；不要把相关性说成因果，不要把空间邻近说成供应链关系。"
             "工具只在本次请求提供的数据上运行，不持久化数据。回答中文、清晰简洁。"
         )},
-        {"role": "user", "content": message + "\n\n本次数据上下文（仅样本，工具可访问本次完整数据）：\n" + json.dumps(context, ensure_ascii=False, default=str)},
     ]
+    for item in (history or [])[-10:]:
+        if isinstance(item, dict) and item.get("role") in ("user", "assistant") and isinstance(item.get("content"), str):
+            messages.append({"role": item["role"], "content": item["content"][:4000]})
+    messages.append({"role": "user", "content": message + "\n\n本次数据上下文（仅样本，工具可访问本次完整数据）：\n" + json.dumps(context, ensure_ascii=False, default=str)})
     tool_results: list[dict[str, Any]] = []
     steps = ["理解用户目标与数据上下文"]
     for _ in range(4):
@@ -274,14 +277,15 @@ def _call_model(message: str, dataset: Any) -> dict[str, Any]:
             "steps": steps, "tool_results": tool_results}
 
 
-def run_agent(message: str, dataset: Any = None) -> dict[str, Any]:
+def run_agent(message: str, dataset: Any = None, history: Any = None) -> dict[str, Any]:
     if not message or not message.strip():
         raise ValueError("message 不能为空")
     if len(message) > 8000:
         raise ValueError("message 最长 8000 个字符")
     _dataset_rows(dataset)
     try:
-        return _call_model(message.strip(), dataset)
+        safe_history = [item for item in history if isinstance(item, dict)] if isinstance(history, list) else []
+        return _call_model(message.strip(), dataset, safe_history)
     except RuntimeError as exc:
         # A configured provider failing should be visible, not silently disguised as an AI answer.
         return {"mode": "provider_error", "message": str(exc),
